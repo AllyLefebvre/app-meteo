@@ -36,6 +36,16 @@
   --color-halo-froid: #7c3aed;
   --color-halo-chaud: #fb923c;
 
+  /*
+   * Barre de températures (7 prochains jours), du froid au chaud : bleu nuit,
+   * violet, fuchsia, tirés de la palette sombre (WMC-56). Assez soutenus pour
+   * ressortir sur le verre clair ; le violet du milieu reste clair pour que
+   * le dégradé ne paraisse pas noir.
+   */
+  --color-barre-froid: #1e3a8a;
+  --color-barre-milieu: #7c3aed;
+  --color-barre-chaud: #c026d3;
+
   /* Titres de la maquette : version mobile, puis version large */
   --text-titre: 2.5rem;
   --text-titre--line-height: 2.625rem;

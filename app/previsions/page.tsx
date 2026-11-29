@@ -8,6 +8,7 @@ import MeteoActuelle from "@/components/previsions/MeteoActuelle";
 import PrevisionsCadre from "@/components/previsions/PrevisionsCadre";
 import PrevisionsGrille from "@/components/previsions/PrevisionsGrille";
 import RetenirVille from "@/components/previsions/RetenirVille";
+import SeptProchainsJours from "@/components/previsions/SeptProchainsJours";
 import { formatShortDateTime } from "@/lib/format";
 import { lirePrevisionsParams } from "@/lib/previsions";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
@@ -76,13 +77,7 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
         }
         details={<DetailsDuMoment meteo={meteo} />}
         heures={<HeureParHeure meteo={meteo} />}
-        jours={
-          <BlocAVenir
-            titre="7 prochains jours"
-            variant="verre-fort"
-            hauteur="min-h-[393px] md:min-h-[440px]"
-          />
-        }
+        jours={<SeptProchainsJours meteo={meteo} />}
         conseils={
           <BlocAVenir
             titre="Conseils Whimcast"
