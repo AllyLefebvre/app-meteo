@@ -13,6 +13,7 @@ import PrevisionsGrille from "@/components/previsions/PrevisionsGrille";
 import ResumeIA, { ResumeIAChargement } from "@/components/previsions/ResumeIA";
 import RetenirVille from "@/components/previsions/RetenirVille";
 import SeptProchainsJours from "@/components/previsions/SeptProchainsJours";
+import AttributionMeteo from "@/components/ui/AttributionMeteo";
 import { getConseils } from "@/lib/conseils";
 import { formatShortDateTime } from "@/lib/format";
 import { lirePrevisionsParams } from "@/lib/previsions";
@@ -98,6 +99,7 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
           </Suspense>
         }
       />
+      <AttributionMeteo className="mt-8 md:mt-10" />
     </PrevisionsCadre>
   );
 }
