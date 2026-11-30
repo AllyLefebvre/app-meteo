@@ -2,6 +2,7 @@ import MobileHeader from "@/components/layout/MobileHeader";
 import PageBackground from "@/components/layout/PageBackground";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
+import MesVilles from "@/components/accueil/MesVilles";
 import VillesPopulaires from "@/components/accueil/VillesPopulaires";
 
 /*
@@ -28,8 +29,12 @@ export default function Home() {
         <div className="w-full pt-2 md:pt-4">
           <SearchInput />
         </div>
-        {/* Villes populaires (maquette : section 6:71, 32 px sous la recherche). */}
-        <div className="w-full pt-4 md:pt-8">
+        {/*
+          Villes favorites (masquées sans favori), puis villes populaires
+          (maquette : section 6:71, 32 px sous la recherche).
+        */}
+        <div className="flex w-full flex-col gap-6 pt-4 md:gap-8 md:pt-8">
+          <MesVilles />
           <VillesPopulaires />
         </div>
       </section>

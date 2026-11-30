@@ -124,6 +124,26 @@ const FUSEAUX: Record<Pays, readonly string[]> = {
 };
 
 /**
+ * Même logique que scriptPaysVisiteur, appelée dans le navigateur après une
+ * navigation côté client (le script en ligne n'est alors pas exécuté).
+ */
+export function paysVisiteur(): Pays | null {
+  try {
+    const fuseau = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    for (const pays of PAYS) {
+      const trouve = FUSEAUX[pays].some((v) =>
+        v.endsWith("/") ? fuseau.startsWith(v) : fuseau === v,
+      );
+      if (trouve) return pays;
+    }
+    const region = (navigator.language || "").split("-")[1]?.toUpperCase();
+    return PAYS.find((pays) => pays === region) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Script exécuté par le navigateur avant l'affichage des cartes. Il devine le
  * pays du visiteur et le pose en data-pays sur son élément parent ; le CSS
  * n'affiche alors que la liste de ce pays. La page reste statique et rien ne

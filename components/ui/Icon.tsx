@@ -8,6 +8,7 @@ import {
   Droplet,
   Eye,
   Gauge,
+  Heart,
   LoaderCircle,
   MapPin,
   Moon,
@@ -18,6 +19,7 @@ import {
   Sunset,
   Thermometer,
   Wind,
+  X,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -25,8 +27,9 @@ import {
 /**
  * Correspondance entre les 16 icônes de la maquette Figma (page « Composants »)
  * et leur équivalent lucide-react, plus `chargement` (indicateur d'attente,
- * à faire tourner avec `animate-spin`) et les variantes de nuit `lune` et
- * `nuage-lune` (heures de nuit, voir lib/weather/wmo.ts).
+ * à faire tourner avec `animate-spin`), les variantes de nuit `lune` et
+ * `nuage-lune` (heures de nuit, voir lib/weather/wmo.ts), et `coeur` et
+ * `fermer` (villes favorites). Le cœur se remplit avec `fill="currentColor"`.
  */
 const ICONS = {
   recherche: Search,
@@ -48,6 +51,8 @@ const ICONS = {
   chargement: LoaderCircle,
   lune: Moon,
   "nuage-lune": CloudMoon,
+  coeur: Heart,
+  fermer: X,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
