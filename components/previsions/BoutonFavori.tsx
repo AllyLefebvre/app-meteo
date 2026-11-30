@@ -1,6 +1,6 @@
 "use client";
 
-import { BASE, VARIANTS } from "@/components/ui/Button";
+import { BASE } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { useFavoris } from "@/components/ui/useFavoris";
 import {
@@ -12,9 +12,10 @@ import {
 import type { PrevisionsLieu } from "@/lib/previsions";
 
 /**
- * Bouton cœur de la page Prévisions : ajoute la ville affichée aux favoris,
- * ou l'en retire. Cœur plein quand la ville est en favori, vide sinon.
- * Même apparence que les boutons ronds en verre de l'en-tête mobile.
+ * Bouton cœur de la carte Météo actuelle : ajoute la ville affichée aux
+ * favoris, ou l'en retire. Cercle encre, comme la carte Résumé IA ; cœur
+ * blanc vide, puis plein et pêche (chaud-fort, comme le libellé du Résumé IA)
+ * quand la ville est en favori ; pêche aussi au survol, en aperçu.
  *
  * Limite atteinte : le bouton reste focalisable (aria-disabled) et son
  * libellé explique pourquoi l'ajout est impossible.
@@ -35,8 +36,6 @@ export default function BoutonFavori({ latitude, longitude, nom }: PrevisionsLie
     else if (!limite) ajouterFavori({ latitude, longitude, nom });
   }
 
-  const { classes, iconSize } = VARIANTS.icone;
-
   return (
     <button
       type="button"
@@ -45,9 +44,18 @@ export default function BoutonFavori({ latitude, longitude, nom }: PrevisionsLie
       aria-disabled={limite || undefined}
       title={label}
       onClick={basculer}
-      className={`${BASE} ${classes} aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
+      className={`${BASE} group size-11 rounded-full bg-encre text-sur-encre hover:bg-encre/85 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
     >
-      <Icon name="coeur" size={iconSize} fill={actif ? "currentColor" : "none"} />
+      <Icon
+        name="coeur"
+        size={20}
+        // Favori : cœur plein pêche (contour et remplissage). Au survol, le
+        // cœur prend la couleur pêche, en aperçu de l'ajout.
+        fill={actif ? "currentColor" : "none"}
+        className={`transition duration-200 active:scale-90 motion-reduce:transition-none ${
+          actif ? "text-chaud-fort" : limite ? "" : "group-hover:fill-current group-hover:text-chaud-fort"
+        }`}
+      />
     </button>
   );
 }
