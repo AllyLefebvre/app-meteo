@@ -8,7 +8,7 @@ const HAUTEUR = "min-h-[132px] md:min-h-[167px]";
 const TITRE = "Résumé IA";
 
 type ResumeIAProps = {
-  /** Demande de conseils lancée par la page, partagée avec le bloc Conseils (WMC-34). */
+  /** Demande de conseils lancée par la page, partagée avec le bloc Conseils Whimcast. */
   conseils: Promise<ConseilsReponse>;
 };
 

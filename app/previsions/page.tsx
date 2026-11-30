@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import BlocAVenir from "@/components/previsions/BlocAVenir";
+import ConseilsWhimcast, {
+  ConseilsWhimcastChargement,
+} from "@/components/previsions/ConseilsWhimcast";
 import DetailsDuMoment from "@/components/previsions/DetailsDuMoment";
 import EtatErreur from "@/components/previsions/EtatErreur";
 import HeureParHeure from "@/components/previsions/HeureParHeure";
@@ -61,8 +63,8 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
   }
 
   // Lancée sans attendre : la page s'affiche tout de suite et le Résumé IA
-  // arrive ensuite (streaming). La même promesse servira au bloc Conseils
-  // (WMC-34), pour un seul appel à l'IA.
+  // et les Conseils arrivent ensuite (streaming). Une seule promesse pour les
+  // deux blocs : un seul appel à l'IA.
   const conseils = getConseils({
     meteo,
     coordonnees: { latitude: lieu.latitude, longitude: lieu.longitude },
@@ -91,11 +93,9 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
         heures={<HeureParHeure meteo={meteo} />}
         jours={<SeptProchainsJours meteo={meteo} />}
         conseils={
-          <BlocAVenir
-            titre="Conseils Whimcast"
-            variant="verre-fort"
-            hauteur="md:min-h-[440px]"
-          />
+          <Suspense fallback={<ConseilsWhimcastChargement />}>
+            <ConseilsWhimcast conseils={conseils} />
+          </Suspense>
         }
       />
     </PrevisionsCadre>

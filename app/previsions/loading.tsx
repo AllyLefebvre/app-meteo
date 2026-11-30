@@ -52,7 +52,7 @@ export default function ChargementPrevisions() {
             chargement
             titre="Conseils Whimcast"
             variant="verre-fort"
-            hauteur="md:min-h-[440px]"
+            hauteur="min-h-[360px] md:min-h-[440px]"
           />
         }
       />
