@@ -6,7 +6,7 @@ type PrevisionsGrilleProps = {
   details: ReactNode;
   heures: ReactNode;
   jours: ReactNode;
-  /** Desktop seulement : la maquette mobile n'a pas de bloc Conseils. */
+  /** Pas de maquette mobile : dernier bloc de la colonne, après 7 jours (WMC-34). */
   conseils: ReactNode;
 };
 
@@ -19,7 +19,7 @@ type PrevisionsGrilleProps = {
  *   3. 7 prochains jours (776 px) et Conseils (400 px)
  *
  * Mobile : une colonne, blocs espacés de 24 px, dans l'ordre Météo actuelle,
- * Résumé IA, Heure par heure, Détails, 7 jours. Les conteneurs desktop sont en
+ * Résumé IA, Heure par heure, Détails, 7 jours, Conseils. Les conteneurs desktop sont en
  * `display: contents` sous md : leurs enfants deviennent des éléments de la
  * colonne et `order` les replace dans l'ordre mobile.
  */
@@ -43,7 +43,7 @@ export default function PrevisionsGrille({
       <div className="order-3 md:order-none">{heures}</div>
       <div className="contents md:grid md:grid-cols-[776fr_400fr] md:items-start md:gap-6">
         <div className="order-5 md:order-none">{jours}</div>
-        <div className="hidden md:block">{conseils}</div>
+        <div className="order-6 empty:hidden md:order-none">{conseils}</div>
       </div>
     </div>
   );
