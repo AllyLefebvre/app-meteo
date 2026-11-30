@@ -1,6 +1,7 @@
 import "server-only";
 
 import { WeatherError } from "./errors";
+import { ageEnMinutes, estPerimee } from "./fraicheur";
 import {
   CURRENT_VARIABLES,
   DAILY_VARIABLES,
@@ -67,22 +68,14 @@ export function buildForecastUrl(
 }
 
 /**
- * Récupère la météo actuelle, des 12 prochaines heures et des 7 prochains
- * jours pour un point. Code serveur uniquement.
+ * Appelle Open-Meteo et normalise la réponse.
  *
- * @throws {WeatherError} INVALID_COORDINATES, NETWORK, PROVIDER ou
- * INVALID_RESPONSE.
+ * @throws {WeatherError} NETWORK, PROVIDER ou INVALID_RESPONSE.
  */
-export async function getWeather(coordinates: Coordinates): Promise<WeatherData> {
-  assertCoordinates(coordinates);
-  const url = buildForecastUrl(coordinates);
-
+async function lire(url: URL, cache: Pick<RequestInit, "cache" | "next">): Promise<WeatherData> {
   let response: Response;
   try {
-    response = await fetch(url, {
-      next: { revalidate: REVALIDATE_SECONDS },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    response = await fetch(url, { ...cache, signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (cause) {
     throw new WeatherError(
       "NETWORK",
@@ -120,4 +113,30 @@ export async function getWeather(coordinates: Coordinates): Promise<WeatherData>
   }
 
   return normalizeOpenMeteo(body, { hours: HOURS, days: DAYS });
+}
+
+/**
+ * Récupère la météo actuelle, des 12 prochaines heures et des 7 prochains
+ * jours pour un point. Code serveur uniquement.
+ *
+ * La réponse est d'abord lue dans le cache de Next.js (10 minutes). Après ce
+ * délai, Next.js peut encore servir une fois l'ancienne réponse, quel que soit
+ * son âge : si elle a plus de AGE_MAX_MINUTES, on la redemande sans cache.
+ * Si ce second appel échoue, l'erreur est levée : mieux vaut l'état d'erreur
+ * qu'une météo périmée présentée comme actuelle (WMC-59).
+ *
+ * @throws {WeatherError} INVALID_COORDINATES, NETWORK, PROVIDER ou
+ * INVALID_RESPONSE.
+ */
+export async function getWeather(coordinates: Coordinates): Promise<WeatherData> {
+  assertCoordinates(coordinates);
+  const url = buildForecastUrl(coordinates);
+
+  const enCache = await lire(url, { next: { revalidate: REVALIDATE_SECONDS } });
+  if (!estPerimee(enCache)) return enCache;
+
+  console.warn(
+    `[weather] prévision en cache périmée (${Math.round(ageEnMinutes(enCache))} min) : nouvel appel sans cache.`,
+  );
+  return lire(url, { cache: "no-store" });
 }

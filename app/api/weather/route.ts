@@ -6,14 +6,22 @@ import {
   type WeatherApiErrorBody,
   type WeatherApiErrorCode,
 } from "@/lib/weather/api";
-import { getWeather, isWeatherError } from "@/lib/weather";
+import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
+import { fraicheurRestanteSecondes } from "@/lib/weather/fraicheur";
+
+/** Durée maximale de cache navigateur et CDN, en secondes. */
+const MAX_AGE_PLAFOND = 300;
 
 /**
- * Cache navigateur et CDN : 5 minutes de fraîcheur, puis 5 minutes où une
- * réponse périmée peut être servie pendant la mise à jour. Côté serveur, le
- * client Open-Meteo est déjà mis en cache 10 minutes par Next.js.
+ * Cache navigateur et CDN : au plus 5 minutes, et jamais au-delà de l'âge
+ * maximal d'une prévision (AGE_MAX_MINUTES, WMC-59). Pas de
+ * stale-while-revalidate : il permettrait de servir une prévision plus vieille.
+ * Côté serveur, le client Open-Meteo est déjà mis en cache par Next.js.
  */
-const CACHE_CONTROL = "public, max-age=300, stale-while-revalidate=300";
+function cacheControl(data: WeatherData): string {
+  const maxAge = fraicheurRestanteSecondes(data, MAX_AGE_PLAFOND);
+  return maxAge > 0 ? `public, max-age=${maxAge}` : "no-store";
+}
 
 function errorResponse(code: WeatherApiErrorCode, message: string): Response {
   const body: WeatherApiErrorBody = { error: { code, message } };
@@ -32,7 +40,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   try {
     const data = await getWeather(coordinates);
-    return Response.json(data, { headers: { "Cache-Control": CACHE_CONTROL } });
+    return Response.json(data, { headers: { "Cache-Control": cacheControl(data) } });
   } catch (error) {
     if (isWeatherError(error)) {
       console.error(`[api/weather] ${error.code}`, error.message, error.cause ?? "");
