@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import CarteVille, { CarteVilleSquelette } from "@/components/accueil/CarteVille";
+import ScriptPaysVisiteur from "@/components/accueil/ScriptPaysVisiteur";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
 import {
   NOMBRE_VILLES_MOBILE,
   PAYS,
-  scriptPaysVisiteur,
   villesPopulaires,
   type Pays,
 } from "@/lib/villesPopulaires";
@@ -100,7 +100,7 @@ export default function VillesPopulaires() {
       // data-pays est posé par le script avant l'hydratation.
       suppressHydrationWarning
     >
-      <script dangerouslySetInnerHTML={{ __html: scriptPaysVisiteur() }} />
+      <ScriptPaysVisiteur />
       <h2
         id="villes-populaires-titre"
         className="text-xs font-semibold text-encre-douce uppercase md:text-center"
