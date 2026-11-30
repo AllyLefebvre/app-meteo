@@ -56,7 +56,7 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
 
   if (!meteo) {
     return (
-      <PrevisionsCadre lieu={lieu.nom} date="" ville={lieu.nom} favori={lieu}>
+      <PrevisionsCadre lieu={lieu.nom} date="" ville={lieu.nom}>
         <RetenirVille {...lieu} />
         <EtatErreur />
       </PrevisionsCadre>
@@ -80,11 +80,11 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
   });
 
   return (
-    <PrevisionsCadre lieu={lieu.nom} date={date} ville={lieu.nom} favori={lieu}>
+    <PrevisionsCadre lieu={lieu.nom} date={date} ville={lieu.nom}>
       <h1 className="sr-only">Prévisions pour {lieu.nom}</h1>
       <RetenirVille {...lieu} />
       <PrevisionsGrille
-        actuelle={<MeteoActuelle nom={lieu.nom} meteo={meteo} />}
+        actuelle={<MeteoActuelle lieu={lieu} meteo={meteo} />}
         resume={
           <Suspense fallback={<ResumeIAChargement />}>
             <ResumeIA conseils={conseils} />

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import MobileHeader from "@/components/layout/MobileHeader";
 import PageBackground from "@/components/layout/PageBackground";
 import BarreOutils from "@/components/previsions/BarreOutils";
-import type { PrevisionsLieu } from "@/lib/previsions";
 
 type PrevisionsCadreProps = {
   /** Lieu et date de l'en-tête mobile. */
@@ -13,11 +12,6 @@ type PrevisionsCadreProps = {
    * chargement : la recherche affiche alors « Rechercher une ville… ».
    */
   ville?: string;
-  /**
-   * Lieu affiché, pour le bouton cœur (favoris). Absent pendant le
-   * chargement : pas de bouton.
-   */
-  favori?: PrevisionsLieu;
   children: ReactNode;
 };
 
@@ -31,14 +25,13 @@ export default function PrevisionsCadre({
   lieu,
   date,
   ville,
-  favori,
   children,
 }: PrevisionsCadreProps) {
   return (
     <PageBackground variant="previsions">
-      <MobileHeader variant="previsions" lieu={lieu} date={date} favori={favori} />
+      <MobileHeader variant="previsions" lieu={lieu} date={date} />
       <main className="mx-auto w-full max-w-[1248px] px-5 pt-6 pb-10 text-encre md:px-6 md:pt-[130px] md:pb-16">
-        <BarreOutils ville={ville} favori={favori} />
+        <BarreOutils ville={ville} />
         <div className="md:mt-10">{children}</div>
       </main>
     </PageBackground>

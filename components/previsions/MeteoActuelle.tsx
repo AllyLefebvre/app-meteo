@@ -1,11 +1,13 @@
+import BoutonFavori from "@/components/previsions/BoutonFavori";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import { formatLongDateTime, formatTemperature } from "@/lib/format";
+import type { PrevisionsLieu } from "@/lib/previsions";
 import type { WeatherData } from "@/lib/weather";
 
 type MeteoActuelleProps = {
-  /** Lieu affiché, ex. « Montréal, QC ». */
-  nom: string;
+  /** Lieu affiché (nom, ex. « Montréal, QC », et coordonnées pour les favoris). */
+  lieu: PrevisionsLieu;
   meteo: WeatherData;
 };
 
@@ -33,8 +35,13 @@ function largeurEnEm(texte: string): number {
  * Bloc « Météo actuelle » de la page Prévisions (maquettes 6:178 et 8:446) :
  * lieu et date (desktop), température, icône, condition, puis ressenti,
  * maximum et minimum du jour.
+ *
+ * Le bouton cœur (favoris) est dans la carte : en haut à droite en desktop,
+ * sur la ligne du lieu ; en bas à droite en mobile, où le haut de la carte
+ * est occupé par la température et l'icône.
  */
-export default function MeteoActuelle({ nom, meteo }: MeteoActuelleProps) {
+export default function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps) {
+  const { nom } = lieu;
   const { current, location } = meteo;
   const date = formatLongDateTime(current.time, {
     locale: "fr-CA",
@@ -52,14 +59,14 @@ export default function MeteoActuelle({ nom, meteo }: MeteoActuelleProps) {
       <Card
         variant="verre-fort"
         arrondi="bloc"
-        className="min-h-[227px] p-6 md:min-h-[355px] md:p-8"
+        className="relative min-h-[227px] p-6 md:min-h-[355px] md:p-8"
       >
         {/*
           En mobile, le lieu et la date sont déjà dans l'en-tête. Sur tablette,
           la carte est étroite : la date passe sous le lieu. En desktop large,
-          ils sont sur la même ligne (maquette).
+          ils sont sur la même ligne (maquette). À droite, la place du cœur.
         */}
-        <div className="hidden flex-col items-start gap-1 md:flex lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="hidden min-h-11 flex-col items-start justify-center gap-1 md:flex md:pr-14 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
           <p className="flex w-full min-w-0 items-center gap-2 text-[22px] font-semibold lg:w-auto">
             <Icon name="position" size={20} className="shrink-0" />
             <span className="truncate">{nom}</span>
@@ -102,7 +109,7 @@ export default function MeteoActuelle({ nom, meteo }: MeteoActuelleProps) {
           {current.condition.label}
         </p>
         {/* Sur un écran étroit, la ligne passe à la ligne entre deux valeurs. */}
-        <ul className="mt-2 flex flex-wrap gap-x-2 text-sm text-encre-douce md:text-base">
+        <ul className="mt-2 flex flex-wrap gap-x-2 pr-14 text-sm text-encre-douce md:pr-0 md:text-base">
           {details.map((texte, index) => (
             <li key={texte} className="flex gap-x-2">
               {index > 0 && <span aria-hidden>·</span>}
@@ -110,6 +117,10 @@ export default function MeteoActuelle({ nom, meteo }: MeteoActuelleProps) {
             </li>
           ))}
         </ul>
+
+        <div className="absolute right-5 bottom-5 md:top-8 md:right-8 md:bottom-auto">
+          <BoutonFavori {...lieu} />
+        </div>
       </Card>
     </section>
   );
