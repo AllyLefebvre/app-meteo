@@ -36,7 +36,7 @@ export default function PrevisionsGrille({
       <div className="contents md:grid md:grid-cols-2 md:items-start md:gap-6">
         <div className="contents md:flex md:flex-col md:gap-6">
           <div className="order-1 md:order-none">{actuelle}</div>
-          <div className="order-2 md:order-none">{resume}</div>
+          <div className="order-2 empty:hidden md:order-none">{resume}</div>
         </div>
         <div className="order-4 md:order-none">{details}</div>
       </div>

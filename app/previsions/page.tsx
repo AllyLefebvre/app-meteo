@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import BlocAVenir from "@/components/previsions/BlocAVenir";
 import DetailsDuMoment from "@/components/previsions/DetailsDuMoment";
 import EtatErreur from "@/components/previsions/EtatErreur";
@@ -7,8 +8,10 @@ import HeureParHeure from "@/components/previsions/HeureParHeure";
 import MeteoActuelle from "@/components/previsions/MeteoActuelle";
 import PrevisionsCadre from "@/components/previsions/PrevisionsCadre";
 import PrevisionsGrille from "@/components/previsions/PrevisionsGrille";
+import ResumeIA, { ResumeIAChargement } from "@/components/previsions/ResumeIA";
 import RetenirVille from "@/components/previsions/RetenirVille";
 import SeptProchainsJours from "@/components/previsions/SeptProchainsJours";
+import { getConseils } from "@/lib/conseils";
 import { formatShortDateTime } from "@/lib/format";
 import { lirePrevisionsParams } from "@/lib/previsions";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
@@ -57,6 +60,17 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
     );
   }
 
+  // Lancée sans attendre : la page s'affiche tout de suite et le Résumé IA
+  // arrive ensuite (streaming). La même promesse servira au bloc Conseils
+  // (WMC-34), pour un seul appel à l'IA.
+  const conseils = getConseils({
+    meteo,
+    coordonnees: { latitude: lieu.latitude, longitude: lieu.longitude },
+    nom: lieu.nom,
+    langue: "fr-CA",
+    unites: "metrique",
+  });
+
   const date = formatShortDateTime(meteo.current.time, {
     locale: "fr-CA",
     timeZone: meteo.location.timezone,
@@ -69,11 +83,9 @@ export default async function Previsions({ searchParams }: PrevisionsProps) {
       <PrevisionsGrille
         actuelle={<MeteoActuelle nom={lieu.nom} meteo={meteo} />}
         resume={
-          <BlocAVenir
-            titre="Résumé IA"
-            variant="sombre"
-            hauteur="min-h-[132px] md:min-h-[167px]"
-          />
+          <Suspense fallback={<ResumeIAChargement />}>
+            <ResumeIA conseils={conseils} />
+          </Suspense>
         }
         details={<DetailsDuMoment meteo={meteo} />}
         heures={<HeureParHeure meteo={meteo} />}
