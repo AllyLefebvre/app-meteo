@@ -37,9 +37,30 @@ L'application est ensuite disponible sur [http://localhost:3000](http://localhos
 app/          Pages et mise en page globale
 components/   Composants d'interface
 lib/format/   Formatage des dates, heures et températures (par langue)
+lib/i18n/     Langues et unités prises en charge
 lib/weather/  Client météo (serveur) et types de la réponse normalisée
 public/       Fichiers statiques
 ```
+
+## Langues et unités
+
+`lib/i18n/config.ts` est la source unique des langues et des unités de l'application (épopée E8, WMC-44). Le formatage, les conversions, le routage et les dictionnaires s'appuient dessus.
+
+| Langue (`Locale`) | Segment d'URL | Unités par défaut | Langue courte |
+|---|---|---|---|
+| `fr-CA` (par défaut) | `fr-ca` | `metric` | `fr` |
+| `en-CA` | `en-ca` | `metric` | `en` |
+| `en-US` | `en-us` | `imperial` | `en` |
+
+| Export | Rôle |
+|---|---|
+| `LOCALES`, `Locale`, `DEFAULT_LOCALE` | Langues prises en charge et langue par défaut |
+| `UNITS`, `Units`, `DEFAULT_UNITS` | Systèmes d'unités (`metric`, `imperial`) et unités par défaut de chaque langue |
+| `isLocale(value)` | Valide une valeur reçue (URL, cookie, en-tête). La casse doit être exacte : `"fr-ca"` est refusé |
+| `localeToSegment(locale)` / `segmentToLocale(segment)` | Conversion langue ↔ segment d'URL ; `segmentToLocale` renvoie `null` pour un segment inconnu |
+| `getShortLanguage(locale)` | Langue courte (`fr`, `en`) pour les services externes : géocodage et IA |
+
+Pour ajouter une langue : l'ajouter à `LOCALES`, puis compléter `DEFAULT_UNITS`, `LOCALE_SEGMENTS` et la langue courte. TypeScript signale tout oubli.
 
 ## Formatage
 
