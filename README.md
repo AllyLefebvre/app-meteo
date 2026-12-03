@@ -36,8 +36,9 @@ L'application est ensuite disponible sur [http://localhost:3000](http://localhos
 ```
 app/          Pages et mise en page globale
 components/   Composants d'interface
-lib/format/   Formatage des dates, heures et températures (par langue)
+lib/format/   Formatage des dates, heures et mesures (par langue et par unités)
 lib/i18n/     Langues et unités prises en charge
+lib/units/    Conversions du métrique vers l'impérial
 lib/weather/  Client météo (serveur) et types de la réponse normalisée
 public/       Fichiers statiques
 ```
@@ -82,15 +83,33 @@ f.decimal(101.94);                  // « 101.9 »
 | `dayName(date)` | « Aujourd'hui », « Dimanche » | « Today », « Sunday » | « Today », « Sunday » |
 | `dayNameShort(date)` | « Auj. », « Dim. » | « Today », « Sun. » | « Today », « Sun » |
 | `decimal(nombre)` | « 101,9 » | « 101.9 » | « 101.9 » |
-| `temperature(°C)` | « 12° », « -3° », « 0° » (jamais « -0° ») | idem | idem |
 
-- Le formateur expose aussi `windSpeed`, `percent`, `pressure` et `distance`. Elles reçoivent les données en métrique ; leur conversion en impérial selon `units` arrive avec WMC-47. D'ici là, elles s'affichent en métrique.
+- Le formateur expose aussi les mesures (`temperature`, `windSpeed`, `pressure`, `distance`, `precipitation`, `percent`), affichées selon `units` : voir « Unités et arrondis » ci-dessous.
 - Les fonctions isolées (`formatTime(date, { locale, timeZone })`, `formatLongDateTime`, etc.) restent disponibles.
 - Un fichier par langue dans `lib/format/locales/` (`fr-CA.ts`, `en-CA.ts`, `en-US.ts`) : noms des jours et des mois, « Aujourd'hui », « Maint. », formats d'heure et de date, séparateur décimal. `en-US.ts` reprend `en-CA.ts` et ne redéfinit que ses différences. Pour ajouter une langue, créer son fichier et l'ajouter à `LOCALE_DATA` dans `index.ts` : une langue manquante est une erreur de compilation. Ces fichiers sont en TypeScript, et non en JSON comme les dictionnaires de l'interface (WMC-50), parce que les formats sont des fonctions et qu'ils servent aussi côté client.
 - Les formats anglais restent à valider sur la maquette anglaise (WMC-36). « Today » sert aussi de forme courte, faute d'abréviation courante en anglais.
 - Le fuseau est celui de la ville consultée (`location.timezone` de `WeatherData`), pas celui de l'utilisateur.
 - Les dates d'Open-Meteo (« 2026-11-07T14:55 », sans fuseau) sont déjà à l'heure de la ville et ne sont pas converties. Un `Date` ou une chaîne avec fuseau (« …Z ») est converti dans le fuseau donné.
 - Pour éviter un écart d'hydratation, passer la même option `now` au rendu serveur et au rendu client.
+
+### Unités et arrondis
+
+Les données (`WeatherData`) et le cache restent en métrique : une seule entrée par ville, quelles que soient les unités. Seul l'affichage convertit, avec les fonctions de `lib/units/` (°C → °F, km/h → mph, mètres → milles, hPa → inHg, mm → pouces). L'arrondi est fait une seule fois, au formatage, avec la même règle dans tous les blocs.
+
+| Mesure | Métrique (`metric`) | Impérial (`imperial`) | Arrondi |
+|---|---|---|---|
+| Température | « 12° » | « 54° » | Degré entier, la moitié s'éloignant de zéro |
+| Vent | « 15 km/h » | « 9 mph » | Entier |
+| Visibilité | « 20 km », « 2,5 km », « 800 m » | « 12 mi », « 1.6 mi », « 0.5 mi » | Entier à partir de 10 ; dixième de 1 à 10 ; sous 1 : centaine de mètres ou dixième de mille |
+| Pression | « 1016 hPa » | « 30.00 inHg » | hPa entier (maquette, décision WMC-21) ; deux décimales en inHg |
+| Précipitations | « 2 mm », « 0,4 mm » | « 0.08 in » | Dixième de mm sans zéro inutile ; deux décimales en pouces |
+| Pourcentage | « 72 % » | « 72 % » | Entier, sans conversion |
+
+- Aucune mesure n'affiche « -0 » (-17,9 °C donne « 0° » en °F).
+- Le séparateur décimal suit la langue : « 30,09 inHg » en fr-CA, « 30.09 inHg » en anglais.
+- Une valeur non numérique (`NaN`, `Infinity`, texte) lève une `RangeError` qui nomme la mesure.
+- Les fonctions isolées prennent les unités en option : `formatTemperature(°C, "imperial")`, `formatPressure(hPa, { units, locale })`. Sans option, l'affichage est en métrique et en fr-CA.
+- Les composants affichent encore le métrique : ils passeront aux unités choisies avec le sélecteur (WMC-51).
 - Les espaces à l'intérieur d'une heure sont insécables (`NBSP`), y compris avant « p.m. » ou « PM ».
 
 ## Données météo

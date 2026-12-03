@@ -14,8 +14,11 @@ export { getLocaleData, LOCALE_DATA, NBSP, type FormatLocale, type LocaleData } 
 export {
   formatDecimal,
   formatDistance,
+  formatFixed,
   formatPercent,
+  formatPrecipitation,
   formatPressure,
   formatWindSpeed,
+  type MeasureOptions,
 } from "./mesures";
 export { formatTemperature, roundTemperature } from "./temperature";

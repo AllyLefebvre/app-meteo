@@ -13,6 +13,7 @@ import {
   formatDecimal,
   formatDistance,
   formatPercent,
+  formatPrecipitation,
   formatPressure,
   formatWindSpeed,
 } from "./mesures";
@@ -46,11 +47,13 @@ export type Formatter = {
   dayNameShort: (input: DateInput) => string;
 
   decimal: (value: number, maxDecimals?: number) => string;
+  /** Les mesures reçoivent les données en métrique et les affichent selon `units`. */
   temperature: (celsius: number) => string;
   windSpeed: (kmh: number) => string;
   percent: (percent: number) => string;
   pressure: (hpa: number) => string;
   distance: (meters: number) => string;
+  precipitation: (mm: number) => string;
 };
 
 /**
@@ -62,9 +65,8 @@ export type Formatter = {
  * f.longDateTime("2026-11-07T14:55"); // « Saturday, November 7 · 2:55 PM »
  * ```
  *
- * Les mesures reçoivent les données en métrique (°C, km/h, hPa, mètres).
- * Leur conversion en impérial selon `units` arrive avec WMC-47 : pour
- * l'instant, elles sont affichées en métrique quelle que soit l'option.
+ * Les mesures reçoivent les données en métrique (°C, km/h, hPa, mètres, mm)
+ * et les affichent en métrique ou en impérial selon `units`.
  */
 export function createFormatter({ locale, units, timeZone, now }: FormatterOptions): Formatter {
   const labels = getLocaleData(locale);
@@ -73,6 +75,7 @@ export function createFormatter({ locale, units, timeZone, now }: FormatterOptio
 
   const dateOptions = { locale, timeZone };
   const relativeOptions = { locale, timeZone, now };
+  const measureOptions = { locale, units };
 
   return {
     locale,
@@ -88,10 +91,11 @@ export function createFormatter({ locale, units, timeZone, now }: FormatterOptio
     dayNameShort: (input) => formatDayNameShort(input, relativeOptions),
 
     decimal: (value, maxDecimals) => formatDecimal(value, locale, maxDecimals),
-    temperature: formatTemperature,
-    windSpeed: formatWindSpeed,
+    temperature: (celsius) => formatTemperature(celsius, units),
+    windSpeed: (kmh) => formatWindSpeed(kmh, measureOptions),
     percent: formatPercent,
-    pressure: formatPressure,
-    distance: (meters) => formatDistance(meters, locale),
+    pressure: (hpa) => formatPressure(hpa, measureOptions),
+    distance: (meters) => formatDistance(meters, measureOptions),
+    precipitation: (mm) => formatPrecipitation(mm, measureOptions),
   };
 }
