@@ -25,6 +25,8 @@ type LigneJourProps = {
    * - auto : compacte en mobile, normale à partir de md.
    */
   variante?: LigneJourVariante;
+  /** Préfixes lus par les lecteurs d'écran (« Pluie : », « Minimum : », « Maximum : »). */
+  libelles: { pluie: string; minimum: string; maximum: string };
 };
 
 /** Classes selon la variante : la variante auto combine les deux. */
@@ -64,6 +66,7 @@ export default function LigneJour({
   max,
   barre,
   variante = "auto",
+  libelles,
 }: LigneJourProps) {
   const c = COLONNES[variante];
 
@@ -75,14 +78,14 @@ export default function LigneJour({
       </p>
       <Icon name={icon} size={22} label={condition} className="shrink-0" />
       <p className="w-10 shrink-0 text-right text-[13px] text-encre-douce">
-        <span className="sr-only">Pluie : </span>
+        <span className="sr-only">{libelles.pluie}</span>
         {pluie}
       </p>
       <p className="w-9 shrink-0 text-right text-[15px] text-encre-douce">
-        <span className="sr-only">Minimum : </span>
+        <span className="sr-only">{libelles.minimum}</span>
         {min}
       </p>
-      {/* Barre décorative : les valeurs sont déjà lues avec Minimum et Maximum. */}
+      {/* Barre décorative : les valeurs sont déjà lues avec le minimum et le maximum. */}
       <div aria-hidden className="relative h-1.5 min-w-10 flex-1 rounded-full bg-encre/10">
         <div
           className="absolute inset-y-0 rounded-full bg-linear-to-r from-barre-froid via-barre-milieu to-barre-chaud"
@@ -90,7 +93,7 @@ export default function LigneJour({
         />
       </div>
       <p className="w-9 shrink-0 text-[15px] font-semibold">
-        <span className="sr-only">Maximum : </span>
+        <span className="sr-only">{libelles.maximum}</span>
         {max}
       </p>
     </div>

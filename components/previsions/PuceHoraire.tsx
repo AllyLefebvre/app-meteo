@@ -13,6 +13,8 @@ type PuceHoraireProps = {
   pluie: string;
   /** Heure en cours : verre plus opaque, comme dans la maquette. */
   active?: boolean;
+  /** Préfixe lu par les lecteurs d'écran avant la pluie (« Probabilité de pluie : »). */
+  libellePluie: string;
 };
 
 /**
@@ -26,6 +28,7 @@ export default function PuceHoraire({
   temperature,
   pluie,
   active = false,
+  libellePluie,
 }: PuceHoraireProps) {
   return (
     <Card
@@ -37,7 +40,7 @@ export default function PuceHoraire({
       <Icon name={icon} size={26} label={condition} />
       <p className="text-[17px] leading-none font-bold">{temperature}</p>
       <p className="text-[11px] text-encre-douce">
-        <span className="sr-only">Probabilité de pluie : </span>
+        <span className="sr-only">{libellePluie}</span>
         {pluie}
       </p>
     </Card>

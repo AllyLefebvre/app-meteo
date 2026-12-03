@@ -24,7 +24,7 @@ function errorResponse(code: WeatherApiErrorCode, message: string): Response {
   });
 }
 
-/** GET /api/geocode?q=Montréal&count=5 */
+/** GET /api/geocode?q=Montréal&count=5&lang=fr */
 export async function GET(request: NextRequest): Promise<Response> {
   const search = parseCitySearch(request.nextUrl.searchParams);
   if (!search.ok) {
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   try {
     const body: GeocodeApiResponse = {
-      results: await searchCities(search.query, { count: search.count }),
+      results: await searchCities(search.query, { count: search.count, language: search.language }),
     };
     return Response.json(body, { headers: { "Cache-Control": CACHE_CONTROL } });
   } catch (error) {

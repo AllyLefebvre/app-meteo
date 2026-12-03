@@ -1,3 +1,6 @@
+"use client";
+
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
 import BoutonMaPosition from "@/components/ui/BoutonMaPosition";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
@@ -19,8 +22,12 @@ const CONTENEUR = "px-5 pt-14 md:hidden";
 /**
  * En-têtes mobiles (sous le point de rupture md, où le menu de l'en-tête desktop disparaît).
  * Chaque page affiche le sien en haut de son contenu.
+ *
+ * Composant client : il est aussi rendu par la frontière d'erreur de la page
+ * Prévisions (app/[lang]/previsions/error.tsx), qui est un composant client.
  */
 export default function MobileHeader(props: MobileHeaderProps) {
+  const { entete } = useDictionary();
   if (props.variant === "accueil") {
     return (
       <header className={CONTENEUR}>
@@ -37,13 +44,13 @@ export default function MobileHeader(props: MobileHeaderProps) {
     <header className={CONTENEUR}>
       {/* Colonnes latérales de même largeur : le lieu reste centré sur l'écran. */}
       <div className="grid h-11 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-3">
-        <ButtonLink href="/" icon="retour" label="Retour à l'accueil" />
+        <ButtonLink href="/" icon="retour" label={entete.retourAccueil} />
         <div className="flex min-w-0 flex-col items-center gap-0.5 text-center">
           <p className="w-full truncate text-[17px] font-semibold text-encre">{props.lieu}</p>
           <p className="w-full truncate text-xs text-encre-douce">{props.date}</p>
         </div>
         {/* Action branchée avec la recherche de ville. */}
-        <Button icon="recherche" label="Rechercher une ville" />
+        <Button icon="recherche" label={entete.rechercherVille} />
       </div>
     </header>
   );

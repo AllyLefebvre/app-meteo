@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
 import {
   ErreurGeolocalisation,
   obtenirPosition,
@@ -11,26 +12,15 @@ import { localizePath } from "@/lib/i18n/routing";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { lienPrevisions } from "@/lib/previsions";
 
-/**
- * Textes de « Utiliser ma position », regroupés pour la traduction (WMC-50).
- * Messages d'erreur provisoires, en attendant la maquette des états (WMC-36).
+/*
+ * Textes : section `maPosition` des dictionnaires. Messages d'erreur
+ * provisoires, en attendant la maquette des états (WMC-36).
+ *
+ * `nomLieu` est le nom affiché sur la page Prévisions. Aucun géocodage
+ * inverse n'est disponible pour trouver la ville ; « Ma position » se lit
+ * mieux que des coordonnées. Limite : un lien partagé affichera aussi « Ma
+ * position », dans la langue de la personne qui l'a créé.
  */
-export const TEXTES_MA_POSITION = {
-  action: "Utiliser ma position",
-  enCours: "Localisation…",
-  /*
-   * Nom affiché sur la page Prévisions. Aucun géocodage inverse n'est
-   * disponible pour trouver la ville ; « Ma position » se lit mieux que des
-   * coordonnées. Limite : un lien partagé affichera aussi « Ma position ».
-   */
-  nomLieu: "Ma position",
-  erreurs: {
-    refus: "Autorisez l'accès à votre position dans le navigateur, ou cherchez une ville.",
-    indisponible: "Votre position n'a pas pu être trouvée. Réessayez ou cherchez une ville.",
-    delai: "Votre position n'a pas pu être trouvée. Réessayez ou cherchez une ville.",
-    incompatible: "Votre navigateur ne permet pas la géolocalisation. Cherchez une ville.",
-  } satisfies Record<RaisonGeolocalisation, string>,
-} as const;
 
 type Etat =
   | { type: "repos" }
@@ -45,12 +35,13 @@ type Etat =
 export function useMaPosition() {
   const router = useRouter();
   const locale = useLocale();
+  const { maPosition } = useDictionary();
   const [etat, setEtat] = useState<Etat>({ type: "repos" });
   const [navigation, demarrerNavigation] = useTransition();
 
   // Le chargement reste affiché jusqu'à l'ouverture de la page Prévisions.
   const enCours = etat.type === "localisation" || navigation;
-  const message = etat.type === "erreur" ? TEXTES_MA_POSITION.erreurs[etat.raison] : "";
+  const message = etat.type === "erreur" ? maPosition.erreurs[etat.raison] : "";
 
   async function demander() {
     if (enCours) return;
@@ -62,7 +53,7 @@ export function useMaPosition() {
       demarrerNavigation(() => {
         // Seul usage de la position : l'URL de la page Prévisions (arrondie à 4 décimales).
         router.push(
-          localizePath(locale, lienPrevisions({ latitude, longitude, nom: TEXTES_MA_POSITION.nomLieu })),
+          localizePath(locale, lienPrevisions({ latitude, longitude, nom: maPosition.nomLieu })),
         );
       });
     } catch (erreur) {
@@ -72,5 +63,5 @@ export function useMaPosition() {
     }
   }
 
-  return { enCours, message, demander };
+  return { enCours, message, demander, libelle: enCours ? maPosition.enCours : maPosition.action };
 }

@@ -1,22 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { getShortLanguage } from "@/lib/i18n/config";
+import { useLocale } from "@/lib/i18n/useLocale";
 import type { GeocodeApiResponse } from "@/lib/weather/api";
 import { MIN_QUERY_LENGTH } from "@/lib/weather/geocoding";
 import type { City } from "@/lib/weather/types";
 
 /*
  * Suggestions de villes pendant la saisie (WMC-24), pour la barre de
- * recherche. Textes regroupés ici en attendant l'i18n (WMC-50, WMC-19).
+ * recherche. Les noms de villes et de pays sont demandés dans la langue de la
+ * page. Les textes (nombre de villes, aucune ville, erreur) sont dans la
+ * section `recherche` des dictionnaires, affichés par SearchInput.
  */
-export const TEXTES_SUGGESTIONS = {
-  nombre: (n: number) =>
-    n === 1
-      ? "1 ville trouvée. Utilisez les flèches haut et bas pour la sélectionner."
-      : `${n} villes trouvées. Utilisez les flèches haut et bas pour les parcourir.`,
-  aucune: (saisie: string) => `Aucune ville trouvée pour « ${saisie} ». Vérifiez l'orthographe.`,
-  erreur: "Les suggestions sont indisponibles pour le moment. Réessayez dans quelques instants.",
-} as const;
 
 /** Délai de frappe : on attend une pause dans la saisie avant d'interroger l'API. */
 export const DELAI_FRAPPE_MS = 300;
@@ -46,6 +42,7 @@ type Options = {
  * - `gererClavier` : flèches (avec bouclage), Entrée, Échap et Tab.
  */
 export function useSuggestionsVilles({ onChoisir }: Options) {
+  const langue = getShortLanguage(useLocale());
   const [villes, setVilles] = useState<City[]>([]);
   const [statut, setStatut] = useState<StatutSuggestions>("inactif");
   /** Saisie (nettoyée) à laquelle correspondent `villes` et `statut`. */
@@ -75,7 +72,7 @@ export function useSuggestionsVilles({ onChoisir }: Options) {
     controleur.current = ctrl;
     try {
       const reponse = await fetch(
-        `/api/geocode?q=${encodeURIComponent(q)}&count=${NOMBRE_SUGGESTIONS}`,
+        `/api/geocode?q=${encodeURIComponent(q)}&count=${NOMBRE_SUGGESTIONS}&lang=${langue}`,
         { signal: ctrl.signal },
       );
       if (!reponse.ok) throw new Error(`Géocodage : ${reponse.status}`);

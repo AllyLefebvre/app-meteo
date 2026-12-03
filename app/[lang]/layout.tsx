@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { DictionaryProvider } from "@/components/i18n/DictionaryProvider";
 import Header from "@/components/layout/Header";
 import { LOCALES, localeToSegment, segmentToLocale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/server";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -15,10 +17,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Whimcast",
-  description: "Planifiez votre journée avec une météo nouvelle génération.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getDictionary();
+  return { title: meta.titre, description: meta.description };
+}
 
 /*
  * Mise en page racine, sous le segment de langue : /fr-ca, /en-ca, /en-us
@@ -36,6 +38,7 @@ export const dynamicParams = false;
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const locale = segmentToLocale((await params).lang);
   if (!locale) notFound();
+  const dictionary = await getDictionary(locale);
 
   return (
     <html
@@ -43,8 +46,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="relative min-h-full flex flex-col">
-        <Header />
-        {children}
+        {/* Textes de l'interface pour les composants client (useDictionary). */}
+        <DictionaryProvider dictionary={dictionary}>
+          <Header />
+          {children}
+        </DictionaryProvider>
       </body>
     </html>
   );

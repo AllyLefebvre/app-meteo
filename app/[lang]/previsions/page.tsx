@@ -17,15 +17,19 @@ import AttributionMeteo from "@/components/ui/AttributionMeteo";
 import { getConseils } from "@/lib/conseils";
 import { formatShortDateTime } from "@/lib/format";
 import { DEFAULT_LOCALE, segmentToLocale } from "@/lib/i18n/config";
+import { interpoler } from "@/lib/i18n/dictionary";
 import { localizePath } from "@/lib/i18n/routing";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { lirePrevisionsParams } from "@/lib/previsions";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
 
 type PrevisionsProps = PageProps<"/[lang]/previsions">;
 
 export async function generateMetadata({ searchParams }: PrevisionsProps): Promise<Metadata> {
-  const lieu = lirePrevisionsParams(await searchParams);
-  return { title: lieu ? `${lieu.nom} · Prévisions · Whimcast` : "Prévisions · Whimcast" };
+  const locale = await getLocale();
+  const { meta } = await getDictionary(locale);
+  const lieu = lirePrevisionsParams(await searchParams, locale);
+  return { title: lieu ? interpoler(meta.previsionsVille, { ville: lieu.nom }) : meta.previsions };
 }
 
 /** Charge la météo ; null si le service est indisponible (erreur prévue). */
@@ -48,7 +52,8 @@ async function chargerMeteo(latitude: number, longitude: number): Promise<Weathe
  */
 export default async function Previsions({ params, searchParams }: PrevisionsProps) {
   const locale = segmentToLocale((await params).lang) ?? DEFAULT_LOCALE;
-  const lieu = lirePrevisionsParams(await searchParams);
+  const { previsions } = await getDictionary(locale);
+  const lieu = lirePrevisionsParams(await searchParams, locale);
   // Normalement impossible : proxy.ts redirige déjà vers la dernière ville
   // consultée. Filet de sécurité : retour à l'accueil, dans la même langue.
   if (!lieu) redirect(localizePath(locale, "/"));
@@ -71,18 +76,20 @@ export default async function Previsions({ params, searchParams }: PrevisionsPro
     meteo,
     coordonnees: { latitude: lieu.latitude, longitude: lieu.longitude },
     nom: lieu.nom,
+    // Le Résumé IA et les Conseils ne sont générés qu'en français pour
+    // l'instant (LANGUES de lib/conseils) : leur texte porte lang="fr-CA".
     langue: "fr-CA",
     unites: "metrique",
   });
 
   const date = formatShortDateTime(meteo.current.time, {
-    locale: "fr-CA",
+    locale,
     timeZone: meteo.location.timezone,
   });
 
   return (
     <PrevisionsCadre lieu={lieu.nom} date={date} ville={lieu.nom}>
-      <h1 className="sr-only">Prévisions pour {lieu.nom}</h1>
+      <h1 className="sr-only">{interpoler(previsions.titrePage, { ville: lieu.nom })}</h1>
       <RetenirVille {...lieu} />
       <PrevisionsGrille
         actuelle={<MeteoActuelle lieu={lieu} meteo={meteo} />}

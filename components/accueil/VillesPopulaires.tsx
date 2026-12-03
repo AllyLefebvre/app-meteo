@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import CarteVille, { CarteVilleSquelette } from "@/components/accueil/CarteVille";
 import ScriptPaysVisiteur from "@/components/accueil/ScriptPaysVisiteur";
+import { getDictionary } from "@/lib/i18n/server";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
 import {
   NOMBRE_VILLES_MOBILE,
@@ -62,7 +63,7 @@ async function ListesVilles() {
     <div key={pays} className={VISIBILITE[pays]}>
       <ul className={LISTE}>
         {villesPopulaires(pays).map((ville, index) => (
-          <li key={ville.nomComplet} className={classeElement(index)}>
+          <li key={ville.nom} className={classeElement(index)}>
             <CarteVille ville={ville} meteo={meteos[indexPays][index]} />
           </li>
         ))}
@@ -75,15 +76,16 @@ async function ListesVilles() {
  * Squelettes de même hauteur que les cartes : pas de saut de mise en page.
  * Les deux pays ont le même nombre de villes, un seul squelette suffit.
  */
-function ListeVillesSquelette() {
+async function ListeVillesSquelette() {
+  const { accueil } = await getDictionary();
   return (
     <ul className={LISTE} aria-busy="true">
       {villesPopulaires().map((ville, index) => (
-        <li key={ville.nomComplet} className={classeElement(index)}>
+        <li key={ville.nom} className={classeElement(index)}>
           <CarteVilleSquelette />
         </li>
       ))}
-      <li className="sr-only">Chargement de la météo des villes populaires…</li>
+      <li className="sr-only">{accueil.chargementVilles}</li>
     </ul>
   );
 }
@@ -92,7 +94,8 @@ function ListeVillesSquelette() {
  * Le titre s'affiche tout de suite ; les cartes arrivent en streaming quand la
  * météo est chargée, sans bloquer le reste de la page.
  */
-export default function VillesPopulaires() {
+export default async function VillesPopulaires() {
+  const { accueil } = await getDictionary();
   return (
     <section
       aria-labelledby="villes-populaires-titre"
@@ -105,7 +108,7 @@ export default function VillesPopulaires() {
         id="villes-populaires-titre"
         className="text-xs font-semibold text-encre-douce uppercase md:text-center"
       >
-        Villes populaires
+        {accueil.villesPopulaires}
       </h2>
       <Suspense fallback={<ListeVillesSquelette />}>
         <ListesVilles />

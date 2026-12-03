@@ -3,7 +3,8 @@ import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import { formatTemperature } from "@/lib/format";
 import { lienPrevisions } from "@/lib/previsions";
-import type { VillePopulaire } from "@/lib/villesPopulaires";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { nomComplet, type VillePopulaire } from "@/lib/villesPopulaires";
 import type { WeatherData } from "@/lib/weather";
 import { getConditionLabel } from "@/lib/weather/conditions";
 
@@ -25,15 +26,20 @@ const TAILLE = "h-[78px] w-full";
  * Carte d'une ville populaire : icône, ville, condition et température.
  * Toute la carte est un lien vers la page Prévisions de la ville.
  */
-export default function CarteVille({ ville, meteo }: CarteVilleProps) {
+export default async function CarteVille({ ville, meteo }: CarteVilleProps) {
+  const locale = await getLocale();
+  const { accueil } = await getDictionary(locale);
   const href = lienPrevisions({
     latitude: ville.latitude,
     longitude: ville.longitude,
-    nom: ville.nomComplet,
+    nom: nomComplet(ville, accueil.etatsUnis),
   });
 
+  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
   const temperature = meteo ? formatTemperature(meteo.current.temperature) : null;
-  const condition = meteo ? getConditionLabel(meteo.current.condition.code, "fr-CA") : "Météo indisponible";
+  const condition = meteo
+    ? getConditionLabel(meteo.current.condition.code, locale)
+    : accueil.meteoIndisponible;
   const nomAccessible = meteo
     ? `${ville.nom}, ${temperature}, ${condition}`
     : `${ville.nom}, ${condition}`;

@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "titre": "Whimcast",
+    "description": "Plan your day with next-generation weather.",
+    "previsions": "Forecast · Whimcast",
+    "previsionsVille": "{ville} · Forecast · Whimcast",
+    "introuvable": "Page not found · Whimcast"
+  },
+  "entete": {
+    "logo": "Whimcast, home",
+    "navigation": "Main navigation",
+    "accueil": "Home",
+    "previsions": "Forecast",
+    "carte": "Map",
+    "aPropos": "About",
+    "retourAccueil": "Back to home",
+    "rechercherVille": "Search for a city"
+  },
+  "accueil": {
+    "badge": "AI-explained forecasts",
+    "titre": "Welcome to Whimcast",
+    "sousTitre": "Plan your day with next-generation weather!",
+    "mesVilles": "My cities",
+    "villesPopulaires": "Popular cities",
+    "chargementVilles": "Loading weather for popular cities…",
+    "meteoIndisponible": "Weather unavailable",
+    "etatsUnis": "United States"
+  },
+  "favoris": {
+    "ajouter": "Add {nom} to favorites",
+    "retirer": "Remove {nom} from favorites",
+    "limite": "Can't add {nom}: {max} favorite cities maximum"
+  },
+  "recherche": {
+    "placeholder": "Search for a city…",
+    "libelle": "Search for a city",
+    "bouton": "Search",
+    "enCours": "Searching",
+    "introuvable": "No city found for “{saisie}”. Check the spelling.",
+    "erreur": "Search is unavailable right now. Try again in a few moments.",
+    "suggestions": "City suggestions",
+    "suggestionsUne": "1 city found. Use the up and down arrows to select it.",
+    "suggestionsPlusieurs": "{n} cities found. Use the up and down arrows to browse them.",
+    "suggestionsErreur": "Suggestions are unavailable right now. Try again in a few moments."
+  },
+  "maPosition": {
+    "action": "Use my location",
+    "enCours": "Locating…",
+    "nomLieu": "My location",
+    "erreurs": {
+      "refus": "Allow access to your location in your browser, or search for a city.",
+      "indisponible": "Your location couldn't be found. Try again or search for a city.",
+      "delai": "Your location couldn't be found. Try again or search for a city.",
+      "incompatible": "Your browser doesn't support geolocation. Search for a city."
+    }
+  },
+  "previsions": {
+    "titrePage": "Forecast for {ville}",
+    "titre": "Forecast",
+    "chargement": "Loading…",
+    "chargementAnnonce": "Loading forecast…",
+    "bientot": "Coming soon.",
+    "erreur": {
+      "titre": "Weather unavailable",
+      "texte": "Weather data couldn't be loaded right now. Try again in a few moments.",
+      "reessayer": "Try again"
+    },
+    "meteoActuelle": {
+      "titre": "Current weather",
+      "ressenti": "Feels like {valeur}",
+      "max": "High {valeur}",
+      "min": "Low {valeur}"
+    },
+    "resumeIA": {
+      "titre": "AI summary",
+      "chargement": "Loading summary…"
+    },
+    "details": {
+      "titre": "Current details",
+      "vent": "Wind",
+      "rafales": "Gusts up to {valeur}",
+      "rafalesCourt": "Gusts {valeur}",
+      "humidite": "Humidity",
+      "rosee": "Dew point {valeur}",
+      "roseeCourt": "Dew pt. {valeur}",
+      "ressenti": "Feels like",
+      "visibilite": "Visibility",
+      "pression": "Pressure",
+      "leverCoucher": "Sunrise / sunset",
+      "coucher": "Sunset at {heure}"
+    },
+    "heureParHeure": {
+      "titre": "Hourly",
+      "liste": "Next 12 hours",
+      "pluie": "Chance of rain: "
+    },
+    "septJours": {
+      "titre": "7-day forecast",
+      "pluie": "Rain: ",
+      "minimum": "Low: ",
+      "maximum": "High: "
+    },
+    "conseils": {
+      "titre": "Whimcast tips",
+      "chargement": "Loading tips…",
+      "tenue": "What to wear",
+      "sortie": "Best time to go out",
+      "parapluie": "Umbrella",
+      "semaine": "This week"
+    }
+  },
+  "attribution": {
+    "donnees": "Weather data:",
+    "licence": "License",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/deed.en",
+    "licenceLangue": "en"
+  },
+  "introuvable": {
+    "titre": "Page not found",
+    "texte": "This page doesn't exist or has moved.",
+    "retour": "Back to home"
+  }
+}

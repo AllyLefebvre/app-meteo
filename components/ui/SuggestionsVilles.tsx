@@ -1,5 +1,6 @@
 "use client";
 
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
 import type { City } from "@/lib/weather/types";
 
 type SuggestionsVillesProps = {
@@ -40,13 +41,14 @@ export default function SuggestionsVilles({
   onChoisir,
   onSurvol,
 }: SuggestionsVillesProps) {
+  const { recherche } = useDictionary();
   return (
     // Bloc de hauteur nulle : la liste s'y ancre sans décaler la page.
     <div className="relative z-30">
       <ul
         id={id}
         role="listbox"
-        aria-label="Suggestions de villes"
+        aria-label={recherche.suggestions}
         className="absolute inset-x-0 top-2 flex flex-col gap-0.5 rounded-carte border border-verre-bordure bg-verre-fort p-2 shadow-verre backdrop-blur-verre"
       >
         {villes.map((ville, index) => {

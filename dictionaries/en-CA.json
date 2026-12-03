@@ -1,0 +1,10 @@
+{
+  "favoris": {
+    "ajouter": "Add {nom} to favourites",
+    "retirer": "Remove {nom} from favourites",
+    "limite": "Can't add {nom}: {max} favourite cities maximum"
+  },
+  "attribution": {
+    "licence": "Licence"
+  }
+}

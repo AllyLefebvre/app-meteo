@@ -1,5 +1,6 @@
 import PuceHoraire from "@/components/previsions/PuceHoraire";
-import { formatPercent, formatTemperature, formatTime, getLocaleData } from "@/lib/format";
+import { createFormatter } from "@/lib/format";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
 import type { WeatherData } from "@/lib/weather";
 import { getConditionLabel } from "@/lib/weather/conditions";
 
@@ -17,18 +18,19 @@ type HeureParHeureProps = {
  *   négatives) sans faire déborder la page. Elle reçoit le focus clavier
  *   pour défiler avec les flèches.
  */
-export default function HeureParHeure({ meteo }: HeureParHeureProps) {
+export default async function HeureParHeure({ meteo }: HeureParHeureProps) {
   const { hourly, location } = meteo;
-  // hourly[0] est l'heure en cours (voir WeatherData) : « Maint. », même si la
-  // prévision en cache date de l'heure précédente.
-  const maintenant = getLocaleData("fr-CA").now;
+  const locale = await getLocale();
+  const textes = (await getDictionary(locale)).previsions.heureParHeure;
+  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
+  const f = createFormatter({ locale, units: "metric", timeZone: location.timezone });
 
   return (
-    <section aria-label="Heure par heure">
-      <h2 className="text-lg font-semibold md:text-[22px]">Heure par heure</h2>
+    <section aria-label={textes.titre}>
+      <h2 className="text-lg font-semibold md:text-[22px]">{textes.titre}</h2>
       <ul
         tabIndex={0}
-        aria-label="12 prochaines heures"
+        aria-label={textes.liste}
         className={[
           // pb-10 / -mb-8 : place pour l'ombre des puces, que la zone qui défile couperait net.
           "-mx-5 mt-2 -mb-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pt-2 pb-10 md:-mx-6 md:mt-3 md:scroll-px-6 md:px-6",
@@ -45,16 +47,15 @@ export default function HeureParHeure({ meteo }: HeureParHeureProps) {
             className="h-32 w-[72px] shrink-0 snap-start rounded-puce group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-encre lg:h-[150px] lg:w-auto"
           >
             <PuceHoraire
-              heure={
-                index === 0
-                  ? maintenant
-                  : formatTime(heure.time, { locale: "fr-CA", timeZone: location.timezone })
-              }
+              // hourly[0] est l'heure en cours (voir WeatherData) : « Maint. »,
+              // même si la prévision en cache date de l'heure précédente.
+              heure={index === 0 ? f.labels.now : f.time(heure.time)}
               icon={heure.condition.icon}
-              condition={getConditionLabel(heure.condition.code, "fr-CA")}
-              temperature={formatTemperature(heure.temperature)}
-              pluie={formatPercent(heure.precipitationProbability)}
+              condition={getConditionLabel(heure.condition.code, locale)}
+              temperature={f.temperature(heure.temperature)}
+              pluie={f.percent(heure.precipitationProbability)}
               active={index === 0}
+              libellePluie={textes.pluie}
             />
           </li>
         ))}

@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "titre": "Whimcast",
+    "description": "Planifiez votre journée avec une météo nouvelle génération.",
+    "previsions": "Prévisions · Whimcast",
+    "previsionsVille": "{ville} · Prévisions · Whimcast",
+    "introuvable": "Page introuvable · Whimcast"
+  },
+  "entete": {
+    "logo": "Whimcast, accueil",
+    "navigation": "Navigation principale",
+    "accueil": "Accueil",
+    "previsions": "Prévisions",
+    "carte": "Carte",
+    "aPropos": "À propos",
+    "retourAccueil": "Retour à l'accueil",
+    "rechercherVille": "Rechercher une ville"
+  },
+  "accueil": {
+    "badge": "Prévisions expliquées par IA",
+    "titre": "Bienvenue sur Whimcast",
+    "sousTitre": "Planifiez votre journée avec une météo nouvelle génération!",
+    "mesVilles": "Mes villes",
+    "villesPopulaires": "Villes populaires",
+    "chargementVilles": "Chargement de la météo des villes populaires…",
+    "meteoIndisponible": "Météo indisponible",
+    "etatsUnis": "États-Unis"
+  },
+  "favoris": {
+    "ajouter": "Ajouter {nom} aux favoris",
+    "retirer": "Retirer {nom} des favoris",
+    "limite": "Impossible d'ajouter {nom} : {max} villes favorites au maximum"
+  },
+  "recherche": {
+    "placeholder": "Rechercher une ville…",
+    "libelle": "Rechercher une ville",
+    "bouton": "Rechercher",
+    "enCours": "Recherche en cours",
+    "introuvable": "Aucune ville trouvée pour « {saisie} ». Vérifiez l'orthographe.",
+    "erreur": "La recherche est indisponible pour le moment. Réessayez dans quelques instants.",
+    "suggestions": "Suggestions de villes",
+    "suggestionsUne": "1 ville trouvée. Utilisez les flèches haut et bas pour la sélectionner.",
+    "suggestionsPlusieurs": "{n} villes trouvées. Utilisez les flèches haut et bas pour les parcourir.",
+    "suggestionsErreur": "Les suggestions sont indisponibles pour le moment. Réessayez dans quelques instants."
+  },
+  "maPosition": {
+    "action": "Utiliser ma position",
+    "enCours": "Localisation…",
+    "nomLieu": "Ma position",
+    "erreurs": {
+      "refus": "Autorisez l'accès à votre position dans le navigateur, ou cherchez une ville.",
+      "indisponible": "Votre position n'a pas pu être trouvée. Réessayez ou cherchez une ville.",
+      "delai": "Votre position n'a pas pu être trouvée. Réessayez ou cherchez une ville.",
+      "incompatible": "Votre navigateur ne permet pas la géolocalisation. Cherchez une ville."
+    }
+  },
+  "previsions": {
+    "titrePage": "Prévisions pour {ville}",
+    "titre": "Prévisions",
+    "chargement": "Chargement…",
+    "chargementAnnonce": "Chargement des prévisions…",
+    "bientot": "Bientôt disponible.",
+    "erreur": {
+      "titre": "Météo indisponible",
+      "texte": "Les données météo n'ont pas pu être chargées pour le moment. Réessayez dans quelques instants.",
+      "reessayer": "Réessayer"
+    },
+    "meteoActuelle": {
+      "titre": "Météo actuelle",
+      "ressenti": "Ressenti {valeur}",
+      "max": "Max {valeur}",
+      "min": "Min {valeur}"
+    },
+    "resumeIA": {
+      "titre": "Résumé IA",
+      "chargement": "Chargement du résumé…"
+    },
+    "details": {
+      "titre": "Détails du moment",
+      "vent": "Vent",
+      "rafales": "Rafales à {valeur}",
+      "rafalesCourt": "Rafales {valeur}",
+      "humidite": "Humidité",
+      "rosee": "Point de rosée {valeur}",
+      "roseeCourt": "Rosée {valeur}",
+      "ressenti": "Ressenti",
+      "visibilite": "Visibilité",
+      "pression": "Pression",
+      "leverCoucher": "Lever / coucher",
+      "coucher": "Coucher à {heure}"
+    },
+    "heureParHeure": {
+      "titre": "Heure par heure",
+      "liste": "12 prochaines heures",
+      "pluie": "Probabilité de pluie : "
+    },
+    "septJours": {
+      "titre": "7 prochains jours",
+      "pluie": "Pluie : ",
+      "minimum": "Minimum : ",
+      "maximum": "Maximum : "
+    },
+    "conseils": {
+      "titre": "Conseils Whimcast",
+      "chargement": "Chargement des conseils…",
+      "tenue": "Quoi porter",
+      "sortie": "Meilleur moment pour sortir",
+      "parapluie": "Parapluie",
+      "semaine": "Cette semaine"
+    }
+  },
+  "attribution": {
+    "donnees": "Données météo :",
+    "licence": "Licence",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+    "licenceLangue": "fr"
+  },
+  "introuvable": {
+    "titre": "Page introuvable",
+    "texte": "Cette page n'existe pas ou a été déplacée.",
+    "retour": "Retour à l'accueil"
+  }
+}

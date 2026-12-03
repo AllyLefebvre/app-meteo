@@ -1,3 +1,5 @@
+import { formatDecimal } from "@/lib/format/mesures";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { parseCoordinates } from "@/lib/weather/api";
 
 /*
@@ -35,14 +37,23 @@ function premier(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-/** « 45,5088, -73,5878 » : affiché quand l'URL n'a pas de nom. */
-function nomParDefaut(latitude: number, longitude: number): string {
-  const format = (n: number) => n.toLocaleString("fr-CA", { maximumFractionDigits: 4 });
+/**
+ * « 45,5088, -73,5878 » (fr-CA) ou « 45.5088, -73.5878 » (anglais) : affiché
+ * quand l'URL n'a pas de nom.
+ */
+function nomParDefaut(latitude: number, longitude: number, locale: Locale): string {
+  const format = (n: number) => formatDecimal(n, locale, 4);
   return `${format(latitude)}, ${format(longitude)}`;
 }
 
-/** Lit le lieu dans les paramètres de la page ; null si lat ou lon est absent ou invalide. */
-export function lirePrevisionsParams(params: SearchParams): PrevisionsLieu | null {
+/**
+ * Lit le lieu dans les paramètres de la page ; null si lat ou lon est absent
+ * ou invalide. `locale` : langue du nom par défaut (des coordonnées).
+ */
+export function lirePrevisionsParams(
+  params: SearchParams,
+  locale: Locale = DEFAULT_LOCALE,
+): PrevisionsLieu | null {
   const search = new URLSearchParams();
   const lat = premier(params.lat);
   const lon = premier(params.lon);
@@ -55,7 +66,7 @@ export function lirePrevisionsParams(params: SearchParams): PrevisionsLieu | nul
   const { latitude, longitude } = coordonnees;
   const nom = premier(params.nom)?.trim().slice(0, MAX_NOM);
 
-  return { latitude, longitude, nom: nom || nomParDefaut(latitude, longitude) };
+  return { latitude, longitude, nom: nom || nomParDefaut(latitude, longitude, locale) };
 }
 
 /** Lien vers la page Prévisions d'une ville (ex. depuis la recherche). */

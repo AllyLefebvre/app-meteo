@@ -37,6 +37,7 @@ L'application est ensuite disponible sur [http://localhost:3000](http://localhos
 app/[lang]/   Pages et mise en page racine, une version par langue (/fr-ca, /en-ca, /en-us)
 app/api/      Routes API (sans langue)
 components/   Composants d'interface
+dictionaries/ Textes de l'interface, un fichier JSON par langue
 lib/format/   Formatage des dates, heures et mesures (par langue et par unités)
 lib/i18n/     Langues et unités prises en charge
 lib/units/    Conversions du métrique vers l'impérial
@@ -81,7 +82,41 @@ Langue du navigateur (`negotiateLocale` dans `lib/i18n/routing.ts`) : la premiè
 
 Liens internes : écrire le chemin sans langue. Le composant `LienLocal` (ou `ButtonLink`) ajoute la langue de la page : `<LienLocal href="/">` mène à `/en-us` sur une page en-US. Dans un composant client, utiliser `localizePath(useLocale(), chemin)` pour `router.push`.
 
-Le cookie `whimcast-langue` sera posé par le sélecteur de langue (WMC-51). Les textes des pages sont encore en français dans les trois langues : leur traduction arrive avec WMC-50.
+Le cookie `whimcast-langue` sera posé par le sélecteur de langue (WMC-51).
+
+Une URL inconnue sous une langue (`/en-us/inconnue`) affiche la page 404 de cette langue (`app/[lang]/not-found.tsx`), grâce à la route attrape-tout `app/[lang]/[...introuvable]`.
+
+### Textes de l'interface (dictionnaires)
+
+Aucun texte de l'interface n'est écrit dans les composants : ils sont dans `dictionaries/`, un fichier JSON par langue, d'après le guide de Next.
+
+| Fichier | Contenu |
+|---|---|
+| `fr-CA.json` | Tous les textes en français. Fichier de référence : le type `Dictionary` en est tiré |
+| `en.json` | Tous les textes en anglais, base commune de en-CA et en-US |
+| `en-CA.json`, `en-US.json` | Seulement les différences avec `en.json` (ex. « favourites » en en-CA, « favorites » dans la base) |
+
+- **Composant serveur** : `const { accueil } = await getDictionary()` (`lib/i18n/server.ts`). La langue est lue dans l'URL avec `next/root-params`, sans la passer en prop ; `getLocale()` la donne aussi.
+- **Composant client** : `const { recherche } = useDictionary()` (`components/i18n/DictionaryProvider.tsx`). La mise en page racine charge le dictionnaire côté serveur et le transmet à ses composants client.
+- **Variables** : `interpoler("Retirer {nom} des favoris", { nom })` (`lib/i18n/dictionary.ts`).
+- Les textes d'accessibilité (`aria-label`, `title`, textes `sr-only`) et les métadonnées (titre, description) sont aussi dans les dictionnaires.
+
+**Ajouter un texte** : l'ajouter dans `fr-CA.json` et `en.json` (même clé), puis, si l'orthographe diffère, dans `en-CA.json` ou `en-US.json`. Une clé absente de `en.json` fait échouer la compilation.
+
+**Ajouter une langue** : créer son fichier dans `dictionaries/` et l'ajouter à `DICTIONARIES` dans `lib/i18n/server.ts`, en plus des étapes de la section précédente.
+
+Les autres libellés ont chacun leur fichier par langue, en TypeScript parce qu'ils servent aussi côté client ou contiennent des fonctions :
+
+| Libellés | Où |
+|---|---|
+| Jours, mois, « Aujourd'hui », formats d'heure et de date | `lib/format/locales/` |
+| Conditions météo (« Pluie modérée ») | `lib/weather/conditions/` |
+| Libellés dérivés (« Stable », « Excellente ») | `lib/weather/derived.ts` (fr et en) |
+
+Non traduits pour l'instant :
+- **Textes de l'IA** : le Résumé IA et les Conseils sont générés en français seulement (`LANGUES` de `lib/conseils/types.ts`). Sur une page anglaise, ils sont marqués `lang="fr-CA"` ; les titres des blocs, eux, sont traduits.
+- **Messages d'erreur des routes API** : ils restent en français. L'interface ne les affiche pas : elle utilise ses propres textes.
+- **Noms de villes saisis** : le nom passé dans l'URL (`nom=`) est affiché tel quel, dans la langue de la personne qui a créé le lien.
 
 ## Formatage
 
