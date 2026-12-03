@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 import { formatLongDateTime, formatTemperature } from "@/lib/format";
 import type { PrevisionsLieu } from "@/lib/previsions";
 import type { WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 type MeteoActuelleProps = {
   /** Lieu affiché (nom, ex. « Montréal, QC », et coordonnées pour les favoris). */
@@ -106,7 +107,7 @@ export default function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps) {
         </div>
 
         <p className="mt-1 text-[22px] leading-tight font-semibold text-balance md:text-[26px]">
-          {current.condition.label}
+          {getConditionLabel(current.condition.code, "fr-CA")}
         </p>
         {/* Sur un écran étroit, la ligne passe à la ligne entre deux valeurs. */}
         <ul className="mt-2 flex flex-wrap gap-x-2 pr-14 text-sm text-encre-douce md:pr-0 md:text-base">

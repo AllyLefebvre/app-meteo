@@ -3,6 +3,7 @@ import Card from "@/components/ui/Card";
 import { echelleSemaine, positionBarre } from "@/lib/barre-temperatures";
 import { formatPercent, formatTemperature, getDateParts, getLocaleData } from "@/lib/format";
 import type { WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 type SeptProchainsJoursProps = {
   meteo: WeatherData;
@@ -36,7 +37,7 @@ export default function SeptProchainsJours({ meteo }: SeptProchainsJoursProps) {
                   jour={index === 0 ? langue.today : langue.days[weekday]}
                   jourCourt={index === 0 ? langue.todayShort : langue.daysShort[weekday]}
                   icon={jour.condition.icon}
-                  condition={jour.condition.label}
+                  condition={getConditionLabel(jour.condition.code, "fr-CA")}
                   pluie={formatPercent(jour.precipitationProbability)}
                   min={formatTemperature(jour.min)}
                   max={formatTemperature(jour.max)}

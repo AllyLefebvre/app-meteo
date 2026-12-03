@@ -1,6 +1,7 @@
 import PuceHoraire from "@/components/previsions/PuceHoraire";
 import { formatPercent, formatTemperature, formatTime, getLocaleData } from "@/lib/format";
 import type { WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 type HeureParHeureProps = {
   meteo: WeatherData;
@@ -50,7 +51,7 @@ export default function HeureParHeure({ meteo }: HeureParHeureProps) {
                   : formatTime(heure.time, { locale: "fr-CA", timeZone: location.timezone })
               }
               icon={heure.condition.icon}
-              condition={heure.condition.label}
+              condition={getConditionLabel(heure.condition.code, "fr-CA")}
               temperature={formatTemperature(heure.temperature)}
               pluie={formatPercent(heure.precipitationProbability)}
               active={index === 0}

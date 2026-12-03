@@ -5,6 +5,7 @@ import { formatTemperature } from "@/lib/format";
 import { lienPrevisions } from "@/lib/previsions";
 import type { VillePopulaire } from "@/lib/villesPopulaires";
 import type { WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 type CarteVilleProps = {
   ville: VillePopulaire;
@@ -32,7 +33,7 @@ export default function CarteVille({ ville, meteo }: CarteVilleProps) {
   });
 
   const temperature = meteo ? formatTemperature(meteo.current.temperature) : null;
-  const condition = meteo ? meteo.current.condition.label : "Météo indisponible";
+  const condition = meteo ? getConditionLabel(meteo.current.condition.code, "fr-CA") : "Météo indisponible";
   const nomAccessible = meteo
     ? `${ville.nom}, ${temperature}, ${condition}`
     : `${ville.nom}, ${condition}`;

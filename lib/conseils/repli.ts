@@ -1,6 +1,6 @@
 import { formatPercent, formatTemperature } from "@/lib/format";
 import type { WeatherData } from "@/lib/weather";
-import { heureLocale, nomDuJour } from "./donnees";
+import { heureLocale, libelleCondition, nomDuJour } from "./donnees";
 import type { ContenuConseils } from "./types";
 
 /*
@@ -74,7 +74,7 @@ export function conseilsDeRepli(meteo: WeatherData): ContenuConseils {
   const { current } = meteo;
   const pluieAVenir = meteo.hourly.some((h) => h.precipitationProbability >= SEUIL_PARAPLUIE);
   const resume = [
-    `${current.condition.label}, ${formatTemperature(current.temperature)} (ressenti ${formatTemperature(current.feelsLike)}).`,
+    `${libelleCondition(current.condition)}, ${formatTemperature(current.temperature)} (ressenti ${formatTemperature(current.feelsLike)}).`,
     `Aujourd'hui entre ${formatTemperature(current.min)} et ${formatTemperature(current.max)}.`,
     pluieAVenir ? "De la pluie est possible dans les prochaines heures." : "",
   ]

@@ -153,6 +153,23 @@ Pour les erreurs 502, le détail technique est écrit dans les journaux du serve
 
 Côté serveur, un même point n'est demandé à Open-Meteo qu'une fois toutes les 10 minutes : les appels suivants sont servis par le cache de Next.js.
 
+### Conditions météo
+
+Les données (`WeatherData`) et la réponse de `GET /api/weather` ne contiennent aucun texte. Elles sont donc identiques dans toutes les langues, et chaque ville n'a qu'une entrée en cache. Chaque condition (`WeatherCondition`) n'a que le code WMO et l'icône : `{ "code": 63, "icon": "pluie" }`. De nuit, le soleil de l'icône devient une lune.
+
+Le libellé s'obtient à l'affichage, dans la langue de l'utilisateur :
+
+```ts
+getConditionLabel(63, "fr-CA"); // « Pluie modérée »
+getConditionLabel(63, "en-US"); // « Moderate rain »
+getConditionLabel(42, "fr-CA"); // « Conditions inconnues » (code absent de la table)
+```
+
+- Icônes des 28 codes WMO : `lib/weather/wmo.ts`.
+- Libellés : un fichier par langue dans `lib/weather/conditions/` (`fr-CA.ts`, `en-CA.ts`, `en-US.ts`), chacun avec les 28 codes et un libellé par défaut pour un code inconnu. `en-US.ts` reprend `en-CA.ts` (aucune différence pour l'instant).
+- Un code ou une langue manquant est une erreur de compilation. Pour ajouter une langue, créer son fichier et l'ajouter à `CONDITION_LABELS` dans `index.ts`.
+- `lib/weather/conditions` ne contient aucun code serveur : un composant client peut l'importer directement.
+
 ### Libellés dérivés
 
 Le bloc « Détails du moment » affiche sous certaines valeurs un libellé que l'API ne fournit pas. `lib/weather/derived.ts` le calcule : `getDerivedStats(data)` renvoie un code pour chacun (ou `null` si les données manquent), et `getDerivedLabels(codes, "fr" | "en")` donne le texte. Les seuils s'appliquent aux données d'origine, en métrique.
