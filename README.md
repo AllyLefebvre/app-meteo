@@ -34,7 +34,8 @@ L'application est ensuite disponible sur [http://localhost:3000](http://localhos
 ## Structure
 
 ```
-app/          Pages et mise en page globale
+app/[lang]/   Pages et mise en page racine, une version par langue (/fr-ca, /en-ca, /en-us)
+app/api/      Routes API (sans langue)
 components/   Composants d'interface
 lib/format/   Formatage des dates, heures et mesures (par langue et par unités)
 lib/i18n/     Langues et unités prises en charge
@@ -62,6 +63,25 @@ public/       Fichiers statiques
 | `getShortLanguage(locale)` | Langue courte (`fr`, `en`) pour les services externes : géocodage et IA |
 
 Pour ajouter une langue : l'ajouter à `LOCALES`, puis compléter `DEFAULT_UNITS`, `LOCALE_SEGMENTS` et la langue courte. TypeScript signale tout oubli.
+
+### Langue dans l'URL
+
+Chaque page existe dans les trois langues : `/fr-ca`, `/en-ca/previsions?lat=…`, `/en-us/…`. Une URL partagée garde donc sa langue. Les pages sont dans `app/[lang]/`, d'après le [guide d'internationalisation de Next](node_modules/next/dist/docs/app/guides/internationalization.md). La mise en page racine (`app/[lang]/layout.tsx`) génère les trois versions (`generateStaticParams`) et écrit la langue dans `<html lang>` (`fr-CA`, `en-CA`, `en-US`).
+
+`proxy.ts` gère les redirections :
+
+| Requête | Résultat |
+|---|---|
+| URL sans langue (`/`, `/previsions?lat=…`) | Redirection vers la même page, paramètres compris, dans la langue choisie par l'utilisateur (cookie `whimcast-langue`), sinon celle du navigateur (Accept-Language), sinon fr-CA |
+| `/{langue}/previsions` sans ville valide | Redirection vers la dernière ville consultée, sinon Montréal |
+| Langue inconnue (`/de-de`) | Traitée comme une URL sans langue (`/fr-ca/de-de`) : page 404 |
+| `/api/…`, `/_next/…`, fichiers statiques (chemin avec un point) | Pas de redirection |
+
+Langue du navigateur (`negotiateLocale` dans `lib/i18n/routing.ts`) : la première langue prise en charge dans l'ordre de préférence. Correspondance exacte d'abord (`en-US`, `en-CA`, `fr-CA`). Sinon, le français de toute région donne fr-CA, `en` seul donne en-US et l'anglais d'une autre région (`en-GB`) donne en-CA. Une langue non prise en charge donne fr-CA.
+
+Liens internes : écrire le chemin sans langue. Le composant `LienLocal` (ou `ButtonLink`) ajoute la langue de la page : `<LienLocal href="/">` mène à `/en-us` sur une page en-US. Dans un composant client, utiliser `localizePath(useLocale(), chemin)` pour `router.push`.
+
+Le cookie `whimcast-langue` sera posé par le sélecteur de langue (WMC-51). Les textes des pages sont encore en français dans les trois langues : leur traduction arrive avec WMC-50.
 
 ## Formatage
 

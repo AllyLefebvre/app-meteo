@@ -1,4 +1,4 @@
-import Link from "next/link";
+import LienLocal from "@/components/i18n/LienLocal";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import { formatTemperature } from "@/lib/format";
@@ -40,7 +40,7 @@ export default function CarteVille({ ville, meteo }: CarteVilleProps) {
 
   return (
     <Card arrondi="puce" interactive className={`${TAILLE} md:w-auto md:min-w-[220px]`}>
-      <Link
+      <LienLocal
         href={href}
         aria-label={nomAccessible}
         className="flex h-full items-center gap-[14px] rounded-puce px-5 py-4 outline-none"
@@ -57,7 +57,7 @@ export default function CarteVille({ ville, meteo }: CarteVilleProps) {
         {temperature && (
           <span className="shrink-0 text-2xl leading-8 font-semibold">{temperature}</span>
         )}
-      </Link>
+      </LienLocal>
     </Card>
   );
 }

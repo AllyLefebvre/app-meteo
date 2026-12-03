@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import LienLocal from "@/components/i18n/LienLocal";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
@@ -39,12 +39,12 @@ export default function EtatErreur({ onReessayer }: EtatErreurProps) {
         >
           Réessayer
         </button>
-        <Link
+        <LienLocal
           href="/"
           className="flex h-11 items-center rounded-full border border-verre-bordure bg-verre px-6 font-medium transition-colors hover:bg-verre-fort focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
         >
           Retour à l&apos;accueil
-        </Link>
+        </LienLocal>
       </div>
     </Card>
   );

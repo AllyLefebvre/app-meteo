@@ -2,7 +2,11 @@ import { parseCoordinates } from "@/lib/weather/api";
 
 /*
  * URL de la page Prévisions, partageable :
- * /previsions?lat=45.5088&lon=-73.5878&nom=Montréal%2C+QC
+ * /fr-ca/previsions?lat=45.5088&lon=-73.5878&nom=Montréal%2C+QC
+ *
+ * `lienPrevisions` renvoie le chemin sans langue (« /previsions?… ») :
+ * LienLocal ou `localizePath` (lib/i18n/routing.ts) ajoute la langue. Un
+ * ancien lien sans langue reste valide : proxy.ts le redirige.
  *
  * - lat, lon : obligatoires, servent à charger la météo.
  * - nom : facultatif, affiché tel quel (« Montréal, QC »). Il évite un second

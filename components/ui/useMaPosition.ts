@@ -7,6 +7,8 @@ import {
   obtenirPosition,
   type RaisonGeolocalisation,
 } from "@/lib/geolocalisation";
+import { localizePath } from "@/lib/i18n/routing";
+import { useLocale } from "@/lib/i18n/useLocale";
 import { lienPrevisions } from "@/lib/previsions";
 
 /**
@@ -42,6 +44,7 @@ type Etat =
  */
 export function useMaPosition() {
   const router = useRouter();
+  const locale = useLocale();
   const [etat, setEtat] = useState<Etat>({ type: "repos" });
   const [navigation, demarrerNavigation] = useTransition();
 
@@ -58,7 +61,9 @@ export function useMaPosition() {
       setEtat({ type: "repos" });
       demarrerNavigation(() => {
         // Seul usage de la position : l'URL de la page Prévisions (arrondie à 4 décimales).
-        router.push(lienPrevisions({ latitude, longitude, nom: TEXTES_MA_POSITION.nomLieu }));
+        router.push(
+          localizePath(locale, lienPrevisions({ latitude, longitude, nom: TEXTES_MA_POSITION.nomLieu })),
+        );
       });
     } catch (erreur) {
       const raison = erreur instanceof ErreurGeolocalisation ? erreur.raison : "indisponible";

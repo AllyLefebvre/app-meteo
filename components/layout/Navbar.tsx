@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import LienLocal from "@/components/i18n/LienLocal";
+import { splitLocalePath } from "@/lib/i18n/routing";
 
 /*
- * « Prévisions » mène à /previsions sans ville : proxy.ts redirige vers la
- * dernière ville consultée. Ce lien n'est pas préchargé, sinon le navigateur
- * pourrait garder une redirection vers une ancienne ville.
+ * Chemins sans langue : LienLocal ajoute celle de la page (« /fr-ca/… »).
+ * « Prévisions » mène à /{langue}/previsions sans ville : proxy.ts redirige
+ * vers la dernière ville consultée. Ce lien n'est pas préchargé, sinon le
+ * navigateur pourrait garder une redirection vers une ancienne ville.
  */
 const LIENS = [
   { href: "/", libelle: "Accueil", prefetch: undefined },
@@ -21,7 +23,9 @@ function estActif(pathname: string, href: string) {
 }
 
 export default function Navbar() {
-  const pathname = usePathname();
+  // Chemin sans la langue : « /fr-ca/previsions » → « /previsions ».
+  const fullPath = usePathname();
+  const pathname = splitLocalePath(fullPath)?.rest ?? fullPath;
 
   return (
     <nav
@@ -33,7 +37,7 @@ export default function Navbar() {
           const actif = estActif(pathname, href);
           return (
             <li key={href}>
-              <Link
+              <LienLocal
                 href={href}
                 prefetch={prefetch}
                 aria-current={actif ? "page" : undefined}
@@ -44,7 +48,7 @@ export default function Navbar() {
                 ].join(" ")}
               >
                 {libelle}
-              </Link>
+              </LienLocal>
             </li>
           );
         })}

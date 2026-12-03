@@ -8,6 +8,8 @@ import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import SuggestionsVilles from "@/components/ui/SuggestionsVilles";
 import { TEXTES_SUGGESTIONS, useSuggestionsVilles } from "@/components/ui/useSuggestionsVilles";
+import { localizePath } from "@/lib/i18n/routing";
+import { useLocale } from "@/lib/i18n/useLocale";
 import { lienPrevisions } from "@/lib/previsions";
 import type { GeocodeApiResponse } from "@/lib/weather/api";
 import type { City } from "@/lib/weather/types";
@@ -76,6 +78,7 @@ export default function SearchInput({
   placeholder = "Rechercher une ville…",
 }: SearchInputProps) {
   const router = useRouter();
+  const locale = useLocale();
   const id = useId();
   const [saisie, setSaisie] = useState("");
   const [etat, setEtat] = useState<Etat>({ type: "repos" });
@@ -106,7 +109,10 @@ export default function SearchInput({
     setSaisie("");
     demarrerNavigation(() => {
       router.push(
-        lienPrevisions({ latitude: ville.latitude, longitude: ville.longitude, nom: ville.label }),
+        localizePath(
+          locale,
+          lienPrevisions({ latitude: ville.latitude, longitude: ville.longitude, nom: ville.label }),
+        ),
       );
     });
   }
@@ -133,11 +139,14 @@ export default function SearchInput({
       setSaisie("");
       demarrerNavigation(() => {
         router.push(
-          lienPrevisions({
-            latitude: resultat.latitude,
-            longitude: resultat.longitude,
-            nom: resultat.label,
-          }),
+          localizePath(
+            locale,
+            lienPrevisions({
+              latitude: resultat.latitude,
+              longitude: resultat.longitude,
+              nom: resultat.label,
+            }),
+          ),
         );
       });
     } catch (error) {

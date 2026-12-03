@@ -16,12 +16,12 @@ import SeptProchainsJours from "@/components/previsions/SeptProchainsJours";
 import AttributionMeteo from "@/components/ui/AttributionMeteo";
 import { getConseils } from "@/lib/conseils";
 import { formatShortDateTime } from "@/lib/format";
+import { DEFAULT_LOCALE, segmentToLocale } from "@/lib/i18n/config";
+import { localizePath } from "@/lib/i18n/routing";
 import { lirePrevisionsParams } from "@/lib/previsions";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
 
-type PrevisionsProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+type PrevisionsProps = PageProps<"/[lang]/previsions">;
 
 export async function generateMetadata({ searchParams }: PrevisionsProps): Promise<Metadata> {
   const lieu = lirePrevisionsParams(await searchParams);
@@ -37,20 +37,21 @@ async function chargerMeteo(latitude: number, longitude: number): Promise<Weathe
       console.error(`[previsions] ${error.code}`, error.message, error.cause ?? "");
       return null;
     }
-    // Erreur inattendue : affichée par app/previsions/error.tsx.
+    // Erreur inattendue : affichée par app/[lang]/previsions/error.tsx.
     throw error;
   }
 }
 
 /**
- * Page Prévisions : /previsions?lat=45.5088&lon=-73.5878&nom=Montréal%2C+QC
+ * Page Prévisions : /fr-ca/previsions?lat=45.5088&lon=-73.5878&nom=Montréal%2C+QC
  * (format décrit dans lib/previsions.ts).
  */
-export default async function Previsions({ searchParams }: PrevisionsProps) {
+export default async function Previsions({ params, searchParams }: PrevisionsProps) {
+  const locale = segmentToLocale((await params).lang) ?? DEFAULT_LOCALE;
   const lieu = lirePrevisionsParams(await searchParams);
   // Normalement impossible : proxy.ts redirige déjà vers la dernière ville
-  // consultée. Filet de sécurité : retour à l'accueil.
-  if (!lieu) redirect("/");
+  // consultée. Filet de sécurité : retour à l'accueil, dans la même langue.
+  if (!lieu) redirect(localizePath(locale, "/"));
 
   const meteo = await chargerMeteo(lieu.latitude, lieu.longitude);
 

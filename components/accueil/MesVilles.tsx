@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import LienLocal from "@/components/i18n/LienLocal";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import { useFavoris } from "@/components/ui/useFavoris";
@@ -34,13 +34,13 @@ export default function MesVilles() {
               interactive
               className="flex h-[78px] w-full items-center md:w-auto md:min-w-[220px] md:max-w-[320px]"
             >
-              <Link
+              <LienLocal
                 href={lienPrevisions(favori)}
                 className="flex h-full min-w-0 flex-1 items-center gap-[14px] rounded-puce py-4 pl-5 outline-none"
               >
                 <Icon name="coeur" size={24} fill="currentColor" className="shrink-0" />
                 <span className="truncate text-base leading-6 font-semibold">{favori.nom}</span>
-              </Link>
+              </LienLocal>
               <button
                 type="button"
                 onClick={() => retirerFavori(favori)}
