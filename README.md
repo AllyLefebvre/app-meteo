@@ -64,28 +64,34 @@ Pour ajouter une langue : l'ajouter à `LOCALES`, puis compléter `DEFAULT_UNITS
 
 ## Formatage
 
-`lib/format/` regroupe les formats de la maquette, utilisables côté serveur comme côté client. Chaque fonction de date reçoit la langue et le fuseau :
+`lib/format/` regroupe les formats de la maquette, utilisables côté serveur comme côté client, en fr-CA, en-CA et en-US. Le point d'entrée est `createFormatter()` : il fixe une fois la langue, les unités et le fuseau, et les composants n'ont plus qu'à appeler ses fonctions.
 
 ```ts
-formatLongDateTime("2026-11-07T14:55", { locale: "fr-CA", timeZone: "America/Toronto" });
-// « Samedi 7 novembre · 14 h 55 »
+const f = createFormatter({ locale: "en-US", units: "imperial", timeZone: "America/New_York" });
+f.longDateTime("2026-11-07T14:55"); // « Saturday, November 7 · 2:55 PM »
+f.decimal(101.94);                  // « 101.9 »
 ```
 
-| Fonction | Exemple en fr-CA |
-|---|---|
-| `formatTime(date, options)` | « 14 h 55 », « 16 h » |
-| `formatHourLabel(date, options)` | « Maint. » pour l'heure en cours, sinon « 16 h » |
-| `formatLongDateTime(date, options)` | « Samedi 7 novembre · 14 h 55 » |
-| `formatShortDateTime(date, options)` | « Sam. 7 nov. · 14 h 55 » |
-| `formatDayName(date, options)` | « Aujourd'hui », « Dimanche » |
-| `formatDayNameShort(date, options)` | « Auj. », « Dim. » |
-| `formatTemperature(°C)` | « 12° », « -3° », « 0° » (jamais « -0° ») |
+| Fonction du formateur | fr-CA | en-CA | en-US |
+|---|---|---|---|
+| `time(date)` | « 14 h 55 », « 16 h » | « 2:55 p.m. », « 4 p.m. » | « 2:55 PM », « 4 PM » |
+| `time(date)` à minuit / midi | « 0 h », « 12 h » | « 12 a.m. », « 12 p.m. » | « 12 AM », « 12 PM » |
+| `hourLabel(date)` (heure en cours) | « Maint. » | « Now » | « Now » |
+| `longDateTime(date)` | « Samedi 7 novembre · 14 h 55 » | « Saturday, November 7 · 2:55 p.m. » | « Saturday, November 7 · 2:55 PM » |
+| `shortDateTime(date)` | « Sam. 7 nov. · 14 h 55 » | « Sat., Nov. 7 · 2:55 p.m. » | « Sat, Nov 7 · 2:55 PM » |
+| `dayName(date)` | « Aujourd'hui », « Dimanche » | « Today », « Sunday » | « Today », « Sunday » |
+| `dayNameShort(date)` | « Auj. », « Dim. » | « Today », « Sun. » | « Today », « Sun » |
+| `decimal(nombre)` | « 101,9 » | « 101.9 » | « 101.9 » |
+| `temperature(°C)` | « 12° », « -3° », « 0° » (jamais « -0° ») | idem | idem |
 
-- Langues : fr-CA seulement pour l'instant. Les formats de chaque langue sont dans `lib/format/locales.ts` ; en-CA et en-US arrivent avec WMC-46 (épopée E8, WMC-44).
+- Le formateur expose aussi `windSpeed`, `percent`, `pressure` et `distance`. Elles reçoivent les données en métrique ; leur conversion en impérial selon `units` arrive avec WMC-47. D'ici là, elles s'affichent en métrique.
+- Les fonctions isolées (`formatTime(date, { locale, timeZone })`, `formatLongDateTime`, etc.) restent disponibles.
+- Un fichier par langue dans `lib/format/locales/` (`fr-CA.ts`, `en-CA.ts`, `en-US.ts`) : noms des jours et des mois, « Aujourd'hui », « Maint. », formats d'heure et de date, séparateur décimal. `en-US.ts` reprend `en-CA.ts` et ne redéfinit que ses différences. Pour ajouter une langue, créer son fichier et l'ajouter à `LOCALE_DATA` dans `index.ts` : une langue manquante est une erreur de compilation. Ces fichiers sont en TypeScript, et non en JSON comme les dictionnaires de l'interface (WMC-50), parce que les formats sont des fonctions et qu'ils servent aussi côté client.
+- Les formats anglais restent à valider sur la maquette anglaise (WMC-36). « Today » sert aussi de forme courte, faute d'abréviation courante en anglais.
 - Le fuseau est celui de la ville consultée (`location.timezone` de `WeatherData`), pas celui de l'utilisateur.
 - Les dates d'Open-Meteo (« 2026-11-07T14:55 », sans fuseau) sont déjà à l'heure de la ville et ne sont pas converties. Un `Date` ou une chaîne avec fuseau (« …Z ») est converti dans le fuseau donné.
 - Pour éviter un écart d'hydratation, passer la même option `now` au rendu serveur et au rendu client.
-- Les espaces à l'intérieur d'une heure sont insécables (`NBSP`).
+- Les espaces à l'intérieur d'une heure sont insécables (`NBSP`), y compris avant « p.m. » ou « PM ».
 
 ## Données météo
 
