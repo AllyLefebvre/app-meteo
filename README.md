@@ -36,35 +36,81 @@ L'application est ensuite disponible sur [http://localhost:3000](http://localhos
 ```
 app/          Pages et mise en page globale
 components/   Composants d'interface
-lib/format/   Formatage des dates, heures et températures (par langue)
+lib/format/   Formatage des dates, heures et mesures (par langue et par unités)
+lib/i18n/     Langues et unités prises en charge
+lib/units/    Conversions du métrique vers l'impérial
 lib/weather/  Client météo (serveur) et types de la réponse normalisée
 public/       Fichiers statiques
 ```
 
+## Langues et unités
+
+`lib/i18n/config.ts` est la source unique des langues et des unités de l'application (épopée E8, WMC-44). Le formatage, les conversions, le routage et les dictionnaires s'appuient dessus.
+
+| Langue (`Locale`) | Segment d'URL | Unités par défaut | Langue courte |
+|---|---|---|---|
+| `fr-CA` (par défaut) | `fr-ca` | `metric` | `fr` |
+| `en-CA` | `en-ca` | `metric` | `en` |
+| `en-US` | `en-us` | `imperial` | `en` |
+
+| Export | Rôle |
+|---|---|
+| `LOCALES`, `Locale`, `DEFAULT_LOCALE` | Langues prises en charge et langue par défaut |
+| `UNITS`, `Units`, `DEFAULT_UNITS` | Systèmes d'unités (`metric`, `imperial`) et unités par défaut de chaque langue |
+| `isLocale(value)` | Valide une valeur reçue (URL, cookie, en-tête). La casse doit être exacte : `"fr-ca"` est refusé |
+| `localeToSegment(locale)` / `segmentToLocale(segment)` | Conversion langue ↔ segment d'URL ; `segmentToLocale` renvoie `null` pour un segment inconnu |
+| `getShortLanguage(locale)` | Langue courte (`fr`, `en`) pour les services externes : géocodage et IA |
+
+Pour ajouter une langue : l'ajouter à `LOCALES`, puis compléter `DEFAULT_UNITS`, `LOCALE_SEGMENTS` et la langue courte. TypeScript signale tout oubli.
+
 ## Formatage
 
-`lib/format/` regroupe les formats de la maquette, utilisables côté serveur comme côté client. Chaque fonction de date reçoit la langue et le fuseau :
+`lib/format/` regroupe les formats de la maquette, utilisables côté serveur comme côté client, en fr-CA, en-CA et en-US. Le point d'entrée est `createFormatter()` : il fixe une fois la langue, les unités et le fuseau, et les composants n'ont plus qu'à appeler ses fonctions.
 
 ```ts
-formatLongDateTime("2026-11-07T14:55", { locale: "fr-CA", timeZone: "America/Toronto" });
-// « Samedi 7 novembre · 14 h 55 »
+const f = createFormatter({ locale: "en-US", units: "imperial", timeZone: "America/New_York" });
+f.longDateTime("2026-11-07T14:55"); // « Saturday, November 7 · 2:55 PM »
+f.decimal(101.94);                  // « 101.9 »
 ```
 
-| Fonction | Exemple en fr-CA |
-|---|---|
-| `formatTime(date, options)` | « 14 h 55 », « 16 h » |
-| `formatHourLabel(date, options)` | « Maint. » pour l'heure en cours, sinon « 16 h » |
-| `formatLongDateTime(date, options)` | « Samedi 7 novembre · 14 h 55 » |
-| `formatShortDateTime(date, options)` | « Sam. 7 nov. · 14 h 55 » |
-| `formatDayName(date, options)` | « Aujourd'hui », « Dimanche » |
-| `formatDayNameShort(date, options)` | « Auj. », « Dim. » |
-| `formatTemperature(°C)` | « 12° », « -3° », « 0° » (jamais « -0° ») |
+| Fonction du formateur | fr-CA | en-CA | en-US |
+|---|---|---|---|
+| `time(date)` | « 14 h 55 », « 16 h » | « 2:55 p.m. », « 4 p.m. » | « 2:55 PM », « 4 PM » |
+| `time(date)` à minuit / midi | « 0 h », « 12 h » | « 12 a.m. », « 12 p.m. » | « 12 AM », « 12 PM » |
+| `hourLabel(date)` (heure en cours) | « Maint. » | « Now » | « Now » |
+| `longDateTime(date)` | « Samedi 7 novembre · 14 h 55 » | « Saturday, November 7 · 2:55 p.m. » | « Saturday, November 7 · 2:55 PM » |
+| `shortDateTime(date)` | « Sam. 7 nov. · 14 h 55 » | « Sat., Nov. 7 · 2:55 p.m. » | « Sat, Nov 7 · 2:55 PM » |
+| `dayName(date)` | « Aujourd'hui », « Dimanche » | « Today », « Sunday » | « Today », « Sunday » |
+| `dayNameShort(date)` | « Auj. », « Dim. » | « Today », « Sun. » | « Today », « Sun » |
+| `decimal(nombre)` | « 101,9 » | « 101.9 » | « 101.9 » |
 
-- Langues : fr-CA seulement pour l'instant. Les formats de chaque langue sont dans `lib/format/locales.ts` ; en-CA et en-US arrivent avec WMC-46 (épopée E8, WMC-44).
+- Le formateur expose aussi les mesures (`temperature`, `windSpeed`, `pressure`, `distance`, `precipitation`, `percent`), affichées selon `units` : voir « Unités et arrondis » ci-dessous.
+- Les fonctions isolées (`formatTime(date, { locale, timeZone })`, `formatLongDateTime`, etc.) restent disponibles.
+- Un fichier par langue dans `lib/format/locales/` (`fr-CA.ts`, `en-CA.ts`, `en-US.ts`) : noms des jours et des mois, « Aujourd'hui », « Maint. », formats d'heure et de date, séparateur décimal. `en-US.ts` reprend `en-CA.ts` et ne redéfinit que ses différences. Pour ajouter une langue, créer son fichier et l'ajouter à `LOCALE_DATA` dans `index.ts` : une langue manquante est une erreur de compilation. Ces fichiers sont en TypeScript, et non en JSON comme les dictionnaires de l'interface (WMC-50), parce que les formats sont des fonctions et qu'ils servent aussi côté client.
+- Les formats anglais restent à valider sur la maquette anglaise (WMC-36). « Today » sert aussi de forme courte, faute d'abréviation courante en anglais.
 - Le fuseau est celui de la ville consultée (`location.timezone` de `WeatherData`), pas celui de l'utilisateur.
 - Les dates d'Open-Meteo (« 2026-11-07T14:55 », sans fuseau) sont déjà à l'heure de la ville et ne sont pas converties. Un `Date` ou une chaîne avec fuseau (« …Z ») est converti dans le fuseau donné.
 - Pour éviter un écart d'hydratation, passer la même option `now` au rendu serveur et au rendu client.
-- Les espaces à l'intérieur d'une heure sont insécables (`NBSP`).
+
+### Unités et arrondis
+
+Les données (`WeatherData`) et le cache restent en métrique : une seule entrée par ville, quelles que soient les unités. Seul l'affichage convertit, avec les fonctions de `lib/units/` (°C → °F, km/h → mph, mètres → milles, hPa → inHg, mm → pouces). L'arrondi est fait une seule fois, au formatage, avec la même règle dans tous les blocs.
+
+| Mesure | Métrique (`metric`) | Impérial (`imperial`) | Arrondi |
+|---|---|---|---|
+| Température | « 12° » | « 54° » | Degré entier, la moitié s'éloignant de zéro |
+| Vent | « 15 km/h » | « 9 mph » | Entier |
+| Visibilité | « 20 km », « 2,5 km », « 800 m » | « 12 mi », « 1.6 mi », « 0.5 mi » | Entier à partir de 10 ; dixième de 1 à 10 ; sous 1 : centaine de mètres ou dixième de mille |
+| Pression | « 1016 hPa » | « 30.00 inHg » | hPa entier (maquette, décision WMC-21) ; deux décimales en inHg |
+| Précipitations | « 2 mm », « 0,4 mm » | « 0.08 in » | Dixième de mm sans zéro inutile ; deux décimales en pouces |
+| Pourcentage | « 72 % » | « 72 % » | Entier, sans conversion |
+
+- Aucune mesure n'affiche « -0 » (-17,9 °C donne « 0° » en °F).
+- Le séparateur décimal suit la langue : « 30,09 inHg » en fr-CA, « 30.09 inHg » en anglais.
+- Une valeur non numérique (`NaN`, `Infinity`, texte) lève une `RangeError` qui nomme la mesure.
+- Les fonctions isolées prennent les unités en option : `formatTemperature(°C, "imperial")`, `formatPressure(hPa, { units, locale })`. Sans option, l'affichage est en métrique et en fr-CA.
+- Les composants affichent encore le métrique : ils passeront aux unités choisies avec le sélecteur (WMC-51).
+- Les espaces à l'intérieur d'une heure sont insécables (`NBSP`), y compris avant « p.m. » ou « PM ».
 
 ## Données météo
 
