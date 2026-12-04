@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
    * pas touché.
    */
   htmlLimitedBots: /.*/,
+
+  experimental: {
+    /*
+     * Active le module `next/root-params`, qui lit le segment `[lang]` de
+     * l'URL depuis n'importe quel composant serveur (lib/i18n/server.ts).
+     * Sans cette option, Next refuse l'import et aucune page ne compile.
+     * API expérimentale : à revoir lors des mises à jour de Next (la doc de
+     * Next 16 annonce une API définitive dans une prochaine version mineure).
+     */
+    rootParams: true,
+  },
 };
 
 export default nextConfig;
