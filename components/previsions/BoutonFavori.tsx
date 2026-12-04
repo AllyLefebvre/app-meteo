@@ -1,5 +1,6 @@
 "use client";
 
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
 import { BASE } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { useFavoris } from "@/components/ui/useFavoris";
@@ -9,6 +10,7 @@ import {
   MAX_FAVORIS,
   retirerFavori,
 } from "@/lib/favoris";
+import { interpoler } from "@/lib/i18n/dictionary";
 import type { PrevisionsLieu } from "@/lib/previsions";
 
 /**
@@ -22,14 +24,14 @@ import type { PrevisionsLieu } from "@/lib/previsions";
  */
 export default function BoutonFavori({ latitude, longitude, nom }: PrevisionsLieu) {
   const favoris = useFavoris();
+  const { favoris: textes } = useDictionary();
   const actif = estFavori(favoris, { latitude, longitude });
   const limite = !actif && favoris.length >= MAX_FAVORIS;
 
-  const label = actif
-    ? `Retirer ${nom} des favoris`
-    : limite
-      ? `Impossible d'ajouter ${nom} : ${MAX_FAVORIS} villes favorites au maximum`
-      : `Ajouter ${nom} aux favoris`;
+  const label = interpoler(actif ? textes.retirer : limite ? textes.limite : textes.ajouter, {
+    nom,
+    max: MAX_FAVORIS,
+  });
 
   function basculer() {
     if (actif) retirerFavori({ latitude, longitude });

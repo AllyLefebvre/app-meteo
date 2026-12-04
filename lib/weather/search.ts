@@ -8,6 +8,7 @@ import {
   MIN_QUERY_LENGTH,
   normalizeGeocoding,
 } from "./geocoding";
+import type { ShortLanguage } from "@/lib/i18n/config";
 import type { City } from "./types";
 
 const FREE_ENDPOINT = "https://geocoding-api.open-meteo.com/v1/search";
@@ -25,14 +26,15 @@ const TIMEOUT_MS = 8000;
 export function buildSearchUrl(
   query: string,
   count: number,
+  language: ShortLanguage = "fr",
   apiKey = process.env.OPEN_METEO_API_KEY,
 ): URL {
   const url = new URL(apiKey ? CUSTOMER_ENDPOINT : FREE_ENDPOINT);
   url.search = new URLSearchParams({
     name: query,
     count: String(count),
-    // Noms en français : « Montréal », « Québec », « États-Unis ».
-    language: "fr",
+    // Noms dans la langue de la page : « États-Unis » ou « United States ».
+    language,
     format: "json",
   }).toString();
   if (apiKey) url.searchParams.set("apikey", apiKey);
@@ -50,13 +52,13 @@ export function buildSearchUrl(
  */
 export async function searchCities(
   query: string,
-  { count = DEFAULT_COUNT }: { count?: number } = {},
+  { count = DEFAULT_COUNT, language = "fr" }: { count?: number; language?: ShortLanguage } = {},
 ): Promise<City[]> {
   const name = query.trim().slice(0, MAX_QUERY_LENGTH);
   if (name.length < MIN_QUERY_LENGTH) return [];
 
   const limit = Math.min(Math.max(Math.trunc(count), 1), MAX_COUNT);
-  const url = buildSearchUrl(name, limit);
+  const url = buildSearchUrl(name, limit, language);
 
   let response: Response;
   try {

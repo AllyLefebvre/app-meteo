@@ -1,51 +1,54 @@
 import type { IconName } from "@/components/ui/Icon";
 import type { WeatherCondition } from "./types";
 
-type ConditionInfo = Omit<WeatherCondition, "code">;
-
 /**
- * Codes météo WMO (table 4677, sous-ensemble utilisé par Open-Meteo)
- * vers un libellé français et une icône de la maquette.
+ * Codes météo WMO (table 4677, sous-ensemble utilisé par Open-Meteo) vers une
+ * icône de la maquette. Les libellés ne sont pas ici : ils dépendent de la
+ * langue et sont dans `lib/weather/conditions/`, un fichier par langue.
  *
  * La maquette n'a que cinq icônes de conditions : brouillard → nuage,
  * bruine, pluie verglaçante et orages → pluie, grains de neige → neige.
  */
-export const WMO_CONDITIONS: Record<number, ConditionInfo> = {
-  0: { label: "Ciel dégagé", icon: "soleil" },
-  1: { label: "Plutôt dégagé", icon: "nuage-soleil" },
-  2: { label: "Partiellement nuageux", icon: "nuage-soleil" },
-  3: { label: "Couvert", icon: "nuage" },
-  45: { label: "Brouillard", icon: "nuage" },
-  48: { label: "Brouillard givrant", icon: "nuage" },
-  51: { label: "Bruine légère", icon: "pluie" },
-  53: { label: "Bruine modérée", icon: "pluie" },
-  55: { label: "Bruine dense", icon: "pluie" },
-  56: { label: "Bruine verglaçante légère", icon: "pluie" },
-  57: { label: "Bruine verglaçante dense", icon: "pluie" },
-  61: { label: "Pluie faible", icon: "pluie" },
-  63: { label: "Pluie modérée", icon: "pluie" },
-  65: { label: "Pluie forte", icon: "pluie" },
-  66: { label: "Pluie verglaçante faible", icon: "pluie" },
-  67: { label: "Pluie verglaçante forte", icon: "pluie" },
-  71: { label: "Neige faible", icon: "neige" },
-  73: { label: "Neige modérée", icon: "neige" },
-  75: { label: "Neige forte", icon: "neige" },
-  77: { label: "Grains de neige", icon: "neige" },
-  80: { label: "Averses de pluie faibles", icon: "pluie" },
-  81: { label: "Averses de pluie modérées", icon: "pluie" },
-  82: { label: "Averses de pluie violentes", icon: "pluie" },
-  85: { label: "Averses de neige faibles", icon: "neige" },
-  86: { label: "Averses de neige fortes", icon: "neige" },
-  95: { label: "Orage", icon: "pluie" },
-  96: { label: "Orage avec grêle légère", icon: "pluie" },
-  99: { label: "Orage avec grêle forte", icon: "pluie" },
-};
+export const WMO_ICONS = {
+  0: "soleil",
+  1: "nuage-soleil",
+  2: "nuage-soleil",
+  3: "nuage",
+  45: "nuage",
+  48: "nuage",
+  51: "pluie",
+  53: "pluie",
+  55: "pluie",
+  56: "pluie",
+  57: "pluie",
+  61: "pluie",
+  63: "pluie",
+  65: "pluie",
+  66: "pluie",
+  67: "pluie",
+  71: "neige",
+  73: "neige",
+  75: "neige",
+  77: "neige",
+  80: "pluie",
+  81: "pluie",
+  82: "pluie",
+  85: "neige",
+  86: "neige",
+  95: "pluie",
+  96: "pluie",
+  99: "pluie",
+} as const satisfies Record<number, IconName>;
 
-/** Valeur renvoyée pour un code absent de la table. */
-export const UNKNOWN_CONDITION: ConditionInfo = {
-  label: "Conditions inconnues",
-  icon: "nuage",
-};
+/** Code WMO connu (présent dans `WMO_ICONS`). */
+export type WmoCode = keyof typeof WMO_ICONS;
+
+/** Icône d'un code absent de la table. */
+export const UNKNOWN_ICON: IconName = "nuage";
+
+export function isKnownWmoCode(code: number): code is WmoCode {
+  return Object.hasOwn(WMO_ICONS, code);
+}
 
 /** De nuit, le soleil des icônes devient une lune. */
 const ICONES_DE_NUIT: Partial<Record<IconName, IconName>> = {
@@ -54,12 +57,13 @@ const ICONES_DE_NUIT: Partial<Record<IconName, IconName>> = {
 };
 
 /**
- * Condition d'un code WMO. `isDay` à false (heures de nuit) remplace le
- * soleil par une lune : « Ciel dégagé » à 22 h affiche une lune. Les jours
- * (prévisions sur 7 jours) gardent l'icône de jour.
+ * Condition d'un code WMO : le code et l'icône, sans texte. `isDay` à false
+ * (heures de nuit) remplace le soleil par une lune : un ciel dégagé à 22 h
+ * affiche une lune. Les jours (prévisions sur 7 jours) gardent l'icône de
+ * jour. Le libellé s'obtient avec `getConditionLabel(code, locale)`.
  */
 export function getWeatherCondition(code: number, isDay = true): WeatherCondition {
-  const info = WMO_CONDITIONS[code] ?? UNKNOWN_CONDITION;
-  const icon = isDay ? info.icon : (ICONES_DE_NUIT[info.icon] ?? info.icon);
-  return { code, ...info, icon };
+  const base: IconName = isKnownWmoCode(code) ? WMO_ICONS[code] : UNKNOWN_ICON;
+  const icon = isDay ? base : (ICONES_DE_NUIT[base] ?? base);
+  return { code, icon };
 }

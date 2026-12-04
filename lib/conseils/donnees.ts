@@ -6,7 +6,8 @@ import {
   getDateParts,
   getLocaleData,
 } from "@/lib/format";
-import type { WeatherData } from "@/lib/weather";
+import type { WeatherCondition, WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 /*
  * Description de la météo envoyée au modèle : courte, lisible, déjà dans
@@ -22,6 +23,11 @@ export function nomDuJour(meteo: WeatherData, index: number): string {
   if (index === 0) return langue.today;
   const { weekday } = getDateParts(meteo.daily[index].date, meteo.location.timezone);
   return langue.days[weekday];
+}
+
+/** Libellé d'une condition : « Pluie modérée ». */
+export function libelleCondition(condition: WeatherCondition): string {
+  return getConditionLabel(condition.code, LOCALE);
 }
 
 /** Heure locale : « 14 h », « 14 h 45 ». */
@@ -40,20 +46,20 @@ export function decrireMeteo(meteo: WeatherData, nom: string): string {
 
   const lignes = [
     `Ville : ${nom}`,
-    `Maintenant (${maintenant}, ${current.isDay ? "jour" : "nuit"}) : ${formatTemperature(current.temperature)}, ressenti ${formatTemperature(current.feelsLike)}, ${current.condition.label}.`,
+    `Maintenant (${maintenant}, ${current.isDay ? "jour" : "nuit"}) : ${formatTemperature(current.temperature)}, ressenti ${formatTemperature(current.feelsLike)}, ${libelleCondition(current.condition)}.`,
     `Vent ${formatWindSpeed(current.windSpeed)}, rafales ${ouInconnu(current.windGusts, formatWindSpeed)}, humidité ${ouInconnu(current.humidity, formatPercent)}.`,
     `Aujourd'hui : min ${formatTemperature(current.min)}, max ${formatTemperature(current.max)}, lever ${heureLocale(meteo, current.sunrise)}, coucher ${heureLocale(meteo, current.sunset)}.`,
     "",
     "Prochaines heures (heure : température, condition, probabilité de pluie) :",
     ...hourly.map(
       (h) =>
-        `- ${heureLocale(meteo, h.time)} : ${formatTemperature(h.temperature)}, ${h.condition.label}, pluie ${formatPercent(h.precipitationProbability)}${h.isDay ? "" : " (nuit)"}`,
+        `- ${heureLocale(meteo, h.time)} : ${formatTemperature(h.temperature)}, ${libelleCondition(h.condition)}, pluie ${formatPercent(h.precipitationProbability)}${h.isDay ? "" : " (nuit)"}`,
     ),
     "",
     "7 prochains jours (jour : min / max, condition, probabilité de pluie, rafales max) :",
     ...daily.map(
       (j, i) =>
-        `- ${nomDuJour(meteo, i)} : ${formatTemperature(j.min)} / ${formatTemperature(j.max)}, ${j.condition.label}, pluie ${formatPercent(j.precipitationProbability)}, rafales ${formatWindSpeed(j.windGustsMax)}`,
+        `- ${nomDuJour(meteo, i)} : ${formatTemperature(j.min)} / ${formatTemperature(j.max)}, ${libelleCondition(j.condition)}, pluie ${formatPercent(j.precipitationProbability)}, rafales ${formatWindSpeed(j.windGustsMax)}`,
     ),
   ];
 

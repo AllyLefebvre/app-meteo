@@ -1,3 +1,4 @@
+import { getDictionary } from "@/lib/i18n/server";
 import Card, { type CardVariant } from "@/components/ui/Card";
 
 type BlocAVenirProps = {
@@ -13,7 +14,7 @@ type BlocAVenirProps = {
  * Emplacement réservé d'un bloc de la page Prévisions, aux dimensions de la
  * maquette. Chaque bloc le remplace dans son ticket (WMC-28 à WMC-34).
  */
-export default function BlocAVenir({
+export default async function BlocAVenir({
   titre,
   hauteur,
   variant = "verre",
@@ -37,7 +38,7 @@ export default function BlocAVenir({
       <Card variant={variant} arrondi="bloc" className={`${hauteur} p-5 md:p-7`}>
         <h2 className="text-lg font-semibold md:text-[22px]">{titre}</h2>
         <p className={`mt-2 text-sm ${sombre ? "text-sur-encre/75" : "text-encre-douce"}`}>
-          Bientôt disponible.
+          {(await getDictionary()).previsions.bientot}
         </p>
       </Card>
     </section>

@@ -2,7 +2,7 @@
 
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
-import { TEXTES_MA_POSITION, useMaPosition } from "@/components/ui/useMaPosition";
+import { useMaPosition } from "@/components/ui/useMaPosition";
 
 type BoutonMaPositionProps = {
   /**
@@ -24,8 +24,7 @@ const ROTATION = "animate-spin motion-reduce:animate-none";
  * ne sont pas maquettés (WMC-36) : présentation provisoire, avec les tokens.
  */
 export default function BoutonMaPosition({ apparence }: BoutonMaPositionProps) {
-  const { enCours, message, demander } = useMaPosition();
-  const libelle = enCours ? TEXTES_MA_POSITION.enCours : TEXTES_MA_POSITION.action;
+  const { enCours, message, demander, libelle } = useMaPosition();
 
   if (apparence === "rond") {
     return (

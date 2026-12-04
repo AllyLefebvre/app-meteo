@@ -1,6 +1,7 @@
 "use client"; // Les frontières d'erreur sont des composants client.
 
 import { useEffect } from "react";
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
 import EtatErreur from "@/components/previsions/EtatErreur";
 import PrevisionsCadre from "@/components/previsions/PrevisionsCadre";
 
@@ -15,12 +16,13 @@ export default function ErreurPrevisions({
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
+  const { previsions } = useDictionary();
   useEffect(() => {
     console.error("[previsions] erreur inattendue", error);
   }, [error]);
 
   return (
-    <PrevisionsCadre lieu="Prévisions" date="">
+    <PrevisionsCadre lieu={previsions.titre} date="">
       <EtatErreur onReessayer={() => unstable_retry()} />
     </PrevisionsCadre>
   );

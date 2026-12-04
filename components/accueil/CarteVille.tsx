@@ -1,10 +1,12 @@
-import Link from "next/link";
+import LienLocal from "@/components/i18n/LienLocal";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import { formatTemperature } from "@/lib/format";
 import { lienPrevisions } from "@/lib/previsions";
-import type { VillePopulaire } from "@/lib/villesPopulaires";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { nomComplet, type VillePopulaire } from "@/lib/villesPopulaires";
 import type { WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 type CarteVilleProps = {
   ville: VillePopulaire;
@@ -24,22 +26,27 @@ const TAILLE = "h-[78px] w-full";
  * Carte d'une ville populaire : icône, ville, condition et température.
  * Toute la carte est un lien vers la page Prévisions de la ville.
  */
-export default function CarteVille({ ville, meteo }: CarteVilleProps) {
+export default async function CarteVille({ ville, meteo }: CarteVilleProps) {
+  const locale = await getLocale();
+  const { accueil } = await getDictionary(locale);
   const href = lienPrevisions({
     latitude: ville.latitude,
     longitude: ville.longitude,
-    nom: ville.nomComplet,
+    nom: nomComplet(ville, accueil.etatsUnis),
   });
 
+  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
   const temperature = meteo ? formatTemperature(meteo.current.temperature) : null;
-  const condition = meteo ? meteo.current.condition.label : "Météo indisponible";
+  const condition = meteo
+    ? getConditionLabel(meteo.current.condition.code, locale)
+    : accueil.meteoIndisponible;
   const nomAccessible = meteo
     ? `${ville.nom}, ${temperature}, ${condition}`
     : `${ville.nom}, ${condition}`;
 
   return (
     <Card arrondi="puce" interactive className={`${TAILLE} md:w-auto md:min-w-[220px]`}>
-      <Link
+      <LienLocal
         href={href}
         aria-label={nomAccessible}
         className="flex h-full items-center gap-[14px] rounded-puce px-5 py-4 outline-none"
@@ -56,7 +63,7 @@ export default function CarteVille({ ville, meteo }: CarteVilleProps) {
         {temperature && (
           <span className="shrink-0 text-2xl leading-8 font-semibold">{temperature}</span>
         )}
-      </Link>
+      </LienLocal>
     </Card>
   );
 }

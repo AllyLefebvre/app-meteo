@@ -1,9 +1,12 @@
 import BoutonFavori from "@/components/previsions/BoutonFavori";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
-import { formatLongDateTime, formatTemperature } from "@/lib/format";
+import { createFormatter } from "@/lib/format";
+import { interpoler } from "@/lib/i18n/dictionary";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
 import type { PrevisionsLieu } from "@/lib/previsions";
 import type { WeatherData } from "@/lib/weather";
+import { getConditionLabel } from "@/lib/weather/conditions";
 
 type MeteoActuelleProps = {
   /** Lieu affiché (nom, ex. « Montréal, QC », et coordonnées pour les favoris). */
@@ -40,22 +43,24 @@ function largeurEnEm(texte: string): number {
  * sur la ligne du lieu ; en bas à droite en mobile, où le haut de la carte
  * est occupé par la température et l'icône.
  */
-export default function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps) {
+export default async function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps) {
   const { nom } = lieu;
   const { current, location } = meteo;
-  const date = formatLongDateTime(current.time, {
-    locale: "fr-CA",
-    timeZone: location.timezone,
-  });
-  const temperature = avecSigneMoins(formatTemperature(current.temperature));
+  const locale = await getLocale();
+  const { previsions } = await getDictionary(locale);
+  const textes = previsions.meteoActuelle;
+  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
+  const f = createFormatter({ locale, units: "metric", timeZone: location.timezone });
+  const date = f.longDateTime(current.time);
+  const temperature = avecSigneMoins(f.temperature(current.temperature));
   const details = [
-    `Ressenti ${formatTemperature(current.feelsLike)}`,
-    `Max ${formatTemperature(current.max)}`,
-    `Min ${formatTemperature(current.min)}`,
+    interpoler(textes.ressenti, { valeur: f.temperature(current.feelsLike) }),
+    interpoler(textes.max, { valeur: f.temperature(current.max) }),
+    interpoler(textes.min, { valeur: f.temperature(current.min) }),
   ];
 
   return (
-    <section aria-label="Météo actuelle">
+    <section aria-label={textes.titre}>
       <Card
         variant="verre-fort"
         arrondi="bloc"
@@ -106,7 +111,7 @@ export default function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps) {
         </div>
 
         <p className="mt-1 text-[22px] leading-tight font-semibold text-balance md:text-[26px]">
-          {current.condition.label}
+          {getConditionLabel(current.condition.code, locale)}
         </p>
         {/* Sur un écran étroit, la ligne passe à la ligne entre deux valeurs. */}
         <ul className="mt-2 flex flex-wrap gap-x-2 pr-14 text-sm text-encre-douce md:pr-0 md:text-base">

@@ -34,8 +34,10 @@ L'application est ensuite disponible sur [http://localhost:3000](http://localhos
 ## Structure
 
 ```
-app/          Pages et mise en page globale
+app/[lang]/   Pages et mise en page racine, une version par langue (/fr-ca, /en-ca, /en-us)
+app/api/      Routes API (sans langue)
 components/   Composants d'interface
+dictionaries/ Textes de l'interface, un fichier JSON par langue
 lib/format/   Formatage des dates, heures et mesures (par langue et par unités)
 lib/i18n/     Langues et unités prises en charge
 lib/units/    Conversions du métrique vers l'impérial
@@ -62,6 +64,59 @@ public/       Fichiers statiques
 | `getShortLanguage(locale)` | Langue courte (`fr`, `en`) pour les services externes : géocodage et IA |
 
 Pour ajouter une langue : l'ajouter à `LOCALES`, puis compléter `DEFAULT_UNITS`, `LOCALE_SEGMENTS` et la langue courte. TypeScript signale tout oubli.
+
+### Langue dans l'URL
+
+Chaque page existe dans les trois langues : `/fr-ca`, `/en-ca/previsions?lat=…`, `/en-us/…`. Une URL partagée garde donc sa langue. Les pages sont dans `app/[lang]/`, d'après le [guide d'internationalisation de Next](node_modules/next/dist/docs/app/guides/internationalization.md). La mise en page racine (`app/[lang]/layout.tsx`) génère les trois versions (`generateStaticParams`) et écrit la langue dans `<html lang>` (`fr-CA`, `en-CA`, `en-US`).
+
+`proxy.ts` gère les redirections :
+
+| Requête | Résultat |
+|---|---|
+| URL sans langue (`/`, `/previsions?lat=…`) | Redirection vers la même page, paramètres compris, dans la langue choisie par l'utilisateur (cookie `whimcast-langue`), sinon celle du navigateur (Accept-Language), sinon fr-CA |
+| `/{langue}/previsions` sans ville valide | Redirection vers la dernière ville consultée, sinon Montréal |
+| Langue inconnue (`/de-de`) | Traitée comme une URL sans langue (`/fr-ca/de-de`) : page 404 |
+| `/api/…`, `/_next/…`, fichiers statiques (chemin avec un point) | Pas de redirection |
+
+Langue du navigateur (`negotiateLocale` dans `lib/i18n/routing.ts`) : la première langue prise en charge dans l'ordre de préférence. Correspondance exacte d'abord (`en-US`, `en-CA`, `fr-CA`). Sinon, le français de toute région donne fr-CA, `en` seul donne en-US et l'anglais d'une autre région (`en-GB`) donne en-CA. Une langue non prise en charge donne fr-CA.
+
+Liens internes : écrire le chemin sans langue. Le composant `LienLocal` (ou `ButtonLink`) ajoute la langue de la page : `<LienLocal href="/">` mène à `/en-us` sur une page en-US. Dans un composant client, utiliser `localizePath(useLocale(), chemin)` pour `router.push`.
+
+Le cookie `whimcast-langue` sera posé par le sélecteur de langue (WMC-51).
+
+Une URL inconnue sous une langue (`/en-us/inconnue`) affiche la page 404 de cette langue (`app/[lang]/not-found.tsx`), grâce à la route attrape-tout `app/[lang]/[...introuvable]`.
+
+### Textes de l'interface (dictionnaires)
+
+Aucun texte de l'interface n'est écrit dans les composants : ils sont dans `dictionaries/`, un fichier JSON par langue, d'après le guide de Next.
+
+| Fichier | Contenu |
+|---|---|
+| `fr-CA.json` | Tous les textes en français. Fichier de référence : le type `Dictionary` en est tiré |
+| `en.json` | Tous les textes en anglais, base commune de en-CA et en-US |
+| `en-CA.json`, `en-US.json` | Seulement les différences avec `en.json` (ex. « favourites » en en-CA, « favorites » dans la base) |
+
+- **Composant serveur** : `const { accueil } = await getDictionary()` (`lib/i18n/server.ts`). La langue est lue dans l'URL avec `next/root-params`, sans la passer en prop ; `getLocale()` la donne aussi.
+- **Composant client** : `const { recherche } = useDictionary()` (`components/i18n/DictionaryProvider.tsx`). La mise en page racine charge le dictionnaire côté serveur et le transmet à ses composants client.
+- **Variables** : `interpoler("Retirer {nom} des favoris", { nom })` (`lib/i18n/dictionary.ts`).
+- Les textes d'accessibilité (`aria-label`, `title`, textes `sr-only`) et les métadonnées (titre, description) sont aussi dans les dictionnaires.
+
+**Ajouter un texte** : l'ajouter dans `fr-CA.json` et `en.json` (même clé), puis, si l'orthographe diffère, dans `en-CA.json` ou `en-US.json`. Une clé absente de `en.json` fait échouer la compilation.
+
+**Ajouter une langue** : créer son fichier dans `dictionaries/` et l'ajouter à `DICTIONARIES` dans `lib/i18n/server.ts`, en plus des étapes de la section précédente.
+
+Les autres libellés ont chacun leur fichier par langue, en TypeScript parce qu'ils servent aussi côté client ou contiennent des fonctions :
+
+| Libellés | Où |
+|---|---|
+| Jours, mois, « Aujourd'hui », formats d'heure et de date | `lib/format/locales/` |
+| Conditions météo (« Pluie modérée ») | `lib/weather/conditions/` |
+| Libellés dérivés (« Stable », « Excellente ») | `lib/weather/derived.ts` (fr et en) |
+
+Non traduits pour l'instant :
+- **Textes de l'IA** : le Résumé IA et les Conseils sont générés en français seulement (`LANGUES` de `lib/conseils/types.ts`). Sur une page anglaise, ils sont marqués `lang="fr-CA"` ; les titres des blocs, eux, sont traduits.
+- **Messages d'erreur des routes API** : ils restent en français. L'interface ne les affiche pas : elle utilise ses propres textes.
+- **Noms de villes saisis** : le nom passé dans l'URL (`nom=`) est affiché tel quel, dans la langue de la personne qui a créé le lien.
 
 ## Formatage
 
@@ -152,6 +207,23 @@ GET /api/weather?lat=45.5017&lon=-73.5673
 Pour les erreurs 502, le détail technique est écrit dans les journaux du serveur, pas dans la réponse.
 
 Côté serveur, un même point n'est demandé à Open-Meteo qu'une fois toutes les 10 minutes : les appels suivants sont servis par le cache de Next.js.
+
+### Conditions météo
+
+Les données (`WeatherData`) et la réponse de `GET /api/weather` ne contiennent aucun texte. Elles sont donc identiques dans toutes les langues, et chaque ville n'a qu'une entrée en cache. Chaque condition (`WeatherCondition`) n'a que le code WMO et l'icône : `{ "code": 63, "icon": "pluie" }`. De nuit, le soleil de l'icône devient une lune.
+
+Le libellé s'obtient à l'affichage, dans la langue de l'utilisateur :
+
+```ts
+getConditionLabel(63, "fr-CA"); // « Pluie modérée »
+getConditionLabel(63, "en-US"); // « Moderate rain »
+getConditionLabel(42, "fr-CA"); // « Conditions inconnues » (code absent de la table)
+```
+
+- Icônes des 28 codes WMO : `lib/weather/wmo.ts`.
+- Libellés : un fichier par langue dans `lib/weather/conditions/` (`fr-CA.ts`, `en-CA.ts`, `en-US.ts`), chacun avec les 28 codes et un libellé par défaut pour un code inconnu. `en-US.ts` reprend `en-CA.ts` (aucune différence pour l'instant).
+- Un code ou une langue manquant est une erreur de compilation. Pour ajouter une langue, créer son fichier et l'ajouter à `CONDITION_LABELS` dans `index.ts`.
+- `lib/weather/conditions` ne contient aucun code serveur : un composant client peut l'importer directement.
 
 ### Libellés dérivés
 

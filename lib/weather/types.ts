@@ -15,12 +15,14 @@ import type { IconName } from "@/components/ui/Icon";
  * `location.utcOffsetSeconds`.
  */
 
-/** Conditions météo lisibles, tirées d'un code WMO. */
+/**
+ * Conditions météo tirées d'un code WMO. Sans texte : le libellé dépend de la
+ * langue et s'obtient avec `getConditionLabel(code, locale)`
+ * (`lib/weather/conditions/`).
+ */
 export type WeatherCondition = {
   /** Code météo WMO d'origine (0 à 99). */
   code: number;
-  /** Libellé français, ex. « Pluie modérée ». */
-  label: string;
   /** Icône de la maquette à afficher. */
   icon: IconName;
 };

@@ -1,18 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
+import LienLocal from "@/components/i18n/LienLocal";
+import { splitLocalePath } from "@/lib/i18n/routing";
 
 /*
- * « Prévisions » mène à /previsions sans ville : proxy.ts redirige vers la
- * dernière ville consultée. Ce lien n'est pas préchargé, sinon le navigateur
- * pourrait garder une redirection vers une ancienne ville.
+ * Chemins sans langue : LienLocal ajoute celle de la page (« /fr-ca/… »).
+ * « Prévisions » mène à /{langue}/previsions sans ville : proxy.ts redirige
+ * vers la dernière ville consultée. Ce lien n'est pas préchargé, sinon le
+ * navigateur pourrait garder une redirection vers une ancienne ville.
  */
 const LIENS = [
-  { href: "/", libelle: "Accueil", prefetch: undefined },
-  { href: "/previsions", libelle: "Prévisions", prefetch: false },
-  { href: "/carte", libelle: "Carte", prefetch: undefined },
-  { href: "/a-propos", libelle: "À propos", prefetch: undefined },
+  { href: "/", cle: "accueil", prefetch: undefined },
+  { href: "/previsions", cle: "previsions", prefetch: false },
+  { href: "/carte", cle: "carte", prefetch: undefined },
+  { href: "/a-propos", cle: "aPropos", prefetch: undefined },
 ] as const;
 
 function estActif(pathname: string, href: string) {
@@ -21,19 +24,22 @@ function estActif(pathname: string, href: string) {
 }
 
 export default function Navbar() {
-  const pathname = usePathname();
+  // Chemin sans la langue : « /fr-ca/previsions » → « /previsions ».
+  const fullPath = usePathname();
+  const pathname = splitLocalePath(fullPath)?.rest ?? fullPath;
+  const { entete } = useDictionary();
 
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label={entete.navigation}
       className="rounded-full border border-verre-bordure bg-verre p-[7px] shadow-verre backdrop-blur-verre"
     >
       <ul className="flex items-center gap-1">
-        {LIENS.map(({ href, libelle, prefetch }) => {
+        {LIENS.map(({ href, cle, prefetch }) => {
           const actif = estActif(pathname, href);
           return (
             <li key={href}>
-              <Link
+              <LienLocal
                 href={href}
                 prefetch={prefetch}
                 aria-current={actif ? "page" : undefined}
@@ -43,8 +49,8 @@ export default function Navbar() {
                   actif ? "bg-verre-fort" : "hover:bg-verre",
                 ].join(" ")}
               >
-                {libelle}
-              </Link>
+                {entete[cle]}
+              </LienLocal>
             </li>
           );
         })}

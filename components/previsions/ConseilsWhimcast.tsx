@@ -1,19 +1,16 @@
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import type { ConseilsReponse } from "@/lib/conseils/types";
+import { getDictionary } from "@/lib/i18n/server";
 
 /** Hauteur de la maquette desktop (6:632), réservée aussi pendant le chargement. */
 const HAUTEUR = "md:min-h-[440px]";
 
-const TITRE = "Conseils Whimcast";
 
-/** Les 4 encadrés, dans l'ordre de la maquette. */
-const ENCADRES = [
-  { cle: "tenue", libelle: "Quoi porter" },
-  { cle: "sortie", libelle: "Meilleur moment pour sortir" },
-  { cle: "parapluie", libelle: "Parapluie" },
-  { cle: "semaine", libelle: "Cette semaine" },
-] as const satisfies readonly { cle: keyof ConseilsReponse["conseils"]; libelle: string }[];
+/** Les 4 encadrés, dans l'ordre de la maquette ; libellés dans les dictionnaires. */
+const ENCADRES = ["tenue", "sortie", "parapluie", "semaine"] as const satisfies readonly (
+  keyof ConseilsReponse["conseils"]
+)[];
 
 type ConseilsWhimcastProps = {
   /** Demande de conseils lancée par la page, partagée avec le Résumé IA. */
@@ -30,6 +27,7 @@ type ConseilsWhimcastProps = {
  * complètement ; une réponse de repli est affichée.
  */
 export default async function ConseilsWhimcast({ conseils }: ConseilsWhimcastProps) {
+  const textes = (await getDictionary()).previsions.conseils;
   let reponse: ConseilsReponse;
   try {
     reponse = await conseils;
@@ -39,22 +37,24 @@ export default async function ConseilsWhimcast({ conseils }: ConseilsWhimcastPro
   }
 
   return (
-    <section aria-labelledby="conseils-titre" lang={reponse.langue}>
+    <section aria-labelledby="conseils-titre">
       <Card variant="verre-fort" arrondi="bloc" className={`${HAUTEUR} p-5 md:p-7`}>
         <h2
           id="conseils-titre"
           className="flex items-center gap-2 text-lg font-semibold md:text-[22px]"
         >
           <Icon name="etincelles" size={20} className="text-accent" />
-          {TITRE}
+          {textes.titre}
         </h2>
         <dl className="mt-4 flex flex-col gap-3 md:mt-5">
-          {ENCADRES.map(({ cle, libelle }) => (
+          {ENCADRES.map((cle) => (
             <div key={cle} className="rounded-2xl bg-white/45 px-4 py-3.5">
               <dt className="text-[11px] font-medium tracking-wide text-encre-douce uppercase">
-                {libelle}
+                {textes[cle]}
               </dt>
-              <dd className="mt-1 text-base leading-6 font-medium">{reponse.conseils[cle]}</dd>
+              <dd lang={reponse.langue} className="mt-1 text-base leading-6 font-medium">
+                {reponse.conseils[cle]}
+              </dd>
             </div>
           ))}
         </dl>
@@ -64,10 +64,11 @@ export default async function ConseilsWhimcast({ conseils }: ConseilsWhimcastPro
 }
 
 /** Pendant le chargement : la carte vide qui pulse, à la même hauteur. */
-export function ConseilsWhimcastChargement() {
+export async function ConseilsWhimcastChargement() {
+  const textes = (await getDictionary()).previsions.conseils;
   return (
     <div role="status">
-      <span className="sr-only">Chargement des conseils…</span>
+      <span className="sr-only">{textes.chargement}</span>
       <Card
         variant="verre-fort"
         arrondi="bloc"

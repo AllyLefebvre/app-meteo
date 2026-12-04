@@ -1,11 +1,11 @@
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
 import type { ConseilsReponse } from "@/lib/conseils/types";
+import { getDictionary } from "@/lib/i18n/server";
 
 /** Hauteur de la maquette (6:197 et 8:458), réservée aussi pendant le chargement. */
 const HAUTEUR = "min-h-[132px] md:min-h-[167px]";
 
-const TITRE = "Résumé IA";
 
 type ResumeIAProps = {
   /** Demande de conseils lancée par la page, partagée avec le bloc Conseils Whimcast. */
@@ -22,6 +22,7 @@ type ResumeIAProps = {
  * demande échoue complètement.
  */
 export default async function ResumeIA({ conseils }: ResumeIAProps) {
+  const textes = (await getDictionary()).previsions.resumeIA;
   let reponse: ConseilsReponse;
   try {
     reponse = await conseils;
@@ -31,16 +32,20 @@ export default async function ResumeIA({ conseils }: ResumeIAProps) {
   }
 
   return (
-    <section aria-labelledby="resume-ia-titre" lang={reponse.langue}>
+    <section aria-labelledby="resume-ia-titre">
       <Card variant="sombre" arrondi="bloc" className={`${HAUTEUR} p-5 md:p-7`}>
         <h2
           id="resume-ia-titre"
           className="flex items-center gap-2 text-xs font-semibold tracking-wide text-chaud-fort uppercase"
         >
           <Icon name="etincelles" size={16} strokeWidth={2.5} />
-          {TITRE}
+          {textes.titre}
         </h2>
-        <p className="mt-3 text-[15px] leading-[22px] md:mt-4 md:text-lg md:leading-7">
+        {/* Texte généré : dans la langue de la réponse, pas forcément celle de la page. */}
+        <p
+          lang={reponse.langue}
+          className="mt-3 text-[15px] leading-[22px] md:mt-4 md:text-lg md:leading-7"
+        >
           {reponse.resume}
         </p>
       </Card>
@@ -49,10 +54,11 @@ export default async function ResumeIA({ conseils }: ResumeIAProps) {
 }
 
 /** Pendant le chargement : la carte sombre vide qui pulse, à la même hauteur. */
-export function ResumeIAChargement() {
+export async function ResumeIAChargement() {
+  const textes = (await getDictionary()).previsions.resumeIA;
   return (
     <div role="status">
-      <span className="sr-only">Chargement du résumé…</span>
+      <span className="sr-only">{textes.chargement}</span>
       <Card
         variant="sombre"
         arrondi="bloc"

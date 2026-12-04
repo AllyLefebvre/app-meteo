@@ -1,3 +1,4 @@
+import type { ShortLanguage } from "@/lib/i18n/config";
 import type { WeatherErrorCode } from "./errors";
 import { DEFAULT_COUNT, MAX_COUNT } from "./geocoding";
 import type { City } from "./types";
@@ -87,7 +88,10 @@ export function parseCoordinates(params: URLSearchParams): ParsedCoordinates {
 }
 
 /*
- * GET /api/geocode?q=Montréal&count=5
+ * GET /api/geocode?q=Montréal&count=5&lang=fr
+ *
+ * `lang` (facultatif, « fr » par défaut) : langue des noms renvoyés
+ * (« États-Unis » ou « United States »), la langue courte de la page.
  *
  * Succès : 200 avec un `GeocodeApiResponse`. Une saisie vide ou trop courte,
  * ou une recherche sans résultat, renvoie `{ results: [] }`.
@@ -99,16 +103,28 @@ export type GeocodeApiResponse = {
 };
 
 export type ParsedCitySearch =
-  | { ok: true; query: string; count: number }
+  | { ok: true; query: string; count: number; language: ShortLanguage }
   | { ok: false; code: "INVALID_PARAMS"; message: string };
 
-/** Lit et valide les paramètres q (texte saisi) et count (facultatif). */
+const SHORT_LANGUAGES: readonly ShortLanguage[] = ["fr", "en"];
+
+/** Lit et valide les paramètres q (texte saisi), count et lang (facultatifs). */
 export function parseCitySearch(params: URLSearchParams): ParsedCitySearch {
   const query = params.get("q") ?? "";
   const rawCount = params.get("count")?.trim();
+  const rawLanguage = params.get("lang")?.trim() || "fr";
+
+  const language = SHORT_LANGUAGES.find((l) => l === rawLanguage);
+  if (!language) {
+    return {
+      ok: false,
+      code: "INVALID_PARAMS",
+      message: `Le paramètre lang doit valoir ${SHORT_LANGUAGES.join(" ou ")}.`,
+    };
+  }
 
   if (rawCount === undefined || rawCount === "") {
-    return { ok: true, query, count: DEFAULT_COUNT };
+    return { ok: true, query, count: DEFAULT_COUNT, language };
   }
 
   const count = Number(rawCount);
@@ -120,5 +136,5 @@ export function parseCitySearch(params: URLSearchParams): ParsedCitySearch {
     };
   }
 
-  return { ok: true, query, count };
+  return { ok: true, query, count, language };
 }

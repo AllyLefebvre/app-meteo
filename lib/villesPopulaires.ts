@@ -15,8 +15,12 @@ export type Pays = "CA" | "US";
 export type VillePopulaire = {
   /** Nom affiché sur la carte, ex. « Montréal ». */
   nom: string;
-  /** Nom passé à la page Prévisions, ex. « Montréal, QC ». */
-  nomComplet: string;
+  /**
+   * Province (« QC ») d'une ville canadienne ; null pour une ville
+   * américaine, suivie alors du nom du pays dans la langue de la page. Voir
+   * `nomComplet`.
+   */
+  province: string | null;
   latitude: number;
   longitude: number;
 };
@@ -26,21 +30,16 @@ export const PAYS_PAR_DEFAUT: Pays = "CA";
 
 const VILLES_PAR_PAYS: Record<Pays, readonly VillePopulaire[]> = {
   CA: [
-    { nom: "Montréal", nomComplet: "Montréal, QC", latitude: 45.5088, longitude: -73.5878 },
-    { nom: "Toronto", nomComplet: "Toronto, ON", latitude: 43.7064, longitude: -79.3986 },
-    { nom: "Vancouver", nomComplet: "Vancouver, BC", latitude: 49.2497, longitude: -123.1193 },
-    { nom: "Calgary", nomComplet: "Calgary, AB", latitude: 51.0501, longitude: -114.0853 },
+    { nom: "Montréal", province: "QC", latitude: 45.5088, longitude: -73.5878 },
+    { nom: "Toronto", province: "ON", latitude: 43.7064, longitude: -79.3986 },
+    { nom: "Vancouver", province: "BC", latitude: 49.2497, longitude: -123.1193 },
+    { nom: "Calgary", province: "AB", latitude: 51.0501, longitude: -114.0853 },
   ],
   US: [
-    { nom: "New York", nomComplet: "New York, États-Unis", latitude: 40.7143, longitude: -74.006 },
-    {
-      nom: "Los Angeles",
-      nomComplet: "Los Angeles, États-Unis",
-      latitude: 34.0522,
-      longitude: -118.2437,
-    },
-    { nom: "Chicago", nomComplet: "Chicago, États-Unis", latitude: 41.85, longitude: -87.6501 },
-    { nom: "Miami", nomComplet: "Miami, États-Unis", latitude: 25.7743, longitude: -80.1937 },
+    { nom: "New York", province: null, latitude: 40.7143, longitude: -74.006 },
+    { nom: "Los Angeles", province: null, latitude: 34.0522, longitude: -118.2437 },
+    { nom: "Chicago", province: null, latitude: 41.85, longitude: -87.6501 },
+    { nom: "Miami", province: null, latitude: 25.7743, longitude: -80.1937 },
   ],
 };
 
@@ -162,4 +161,13 @@ for(k in f)for(i=0;i<f[k].length;i++){v=f[k][i];if(v.slice(-1)==="/"?z.indexOf(v
 if(!p){v=(navigator.language||"").split("-")[1];v=v&&v.toUpperCase();if(f[v])p=v}
 if(p)document.currentScript.parentElement.setAttribute("data-pays",p)
 }catch(e){}})()`;
+}
+
+/**
+ * Nom passé à la page Prévisions : « Montréal, QC », ou « New York,
+ * États-Unis » / « New York, United States » selon la langue (`etatsUnis`,
+ * tiré du dictionnaire).
+ */
+export function nomComplet(ville: VillePopulaire, etatsUnis: string): string {
+  return `${ville.nom}, ${ville.province ?? etatsUnis}`;
 }

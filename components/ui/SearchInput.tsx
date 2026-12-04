@@ -3,11 +3,16 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Badge from "@/components/ui/Badge";
+import { useDictionary } from "@/components/i18n/DictionaryProvider";
 import BoutonMaPosition from "@/components/ui/BoutonMaPosition";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import SuggestionsVilles from "@/components/ui/SuggestionsVilles";
-import { TEXTES_SUGGESTIONS, useSuggestionsVilles } from "@/components/ui/useSuggestionsVilles";
+import { useSuggestionsVilles } from "@/components/ui/useSuggestionsVilles";
+import { getShortLanguage } from "@/lib/i18n/config";
+import { interpoler, type Dictionary } from "@/lib/i18n/dictionary";
+import { localizePath } from "@/lib/i18n/routing";
+import { useLocale } from "@/lib/i18n/useLocale";
 import { lienPrevisions } from "@/lib/previsions";
 import type { GeocodeApiResponse } from "@/lib/weather/api";
 import type { City } from "@/lib/weather/types";
@@ -24,7 +29,7 @@ type SearchInputProps = {
   taille?: SearchInputTaille;
   /**
    * Texte indicatif. Sur la page Prévisions, la ville affichée (« Montréal,
-   * QC »), comme dans la maquette. Par défaut : « Rechercher une ville… ».
+   * QC »), comme dans la maquette. Par défaut : le texte du dictionnaire (« Rechercher une ville… »).
    */
   placeholder?: string;
 };
@@ -49,12 +54,12 @@ const TAILLES: Record<SearchInputTaille, { conteneur: string; barre: string; hal
 };
 
 /** Message affiché sous la barre selon l'état de la recherche. */
-function message(etat: Etat): string {
+function message(etat: Etat, textes: Dictionary["recherche"]): string {
   switch (etat.type) {
     case "introuvable":
-      return `Aucune ville trouvée pour « ${etat.saisie} ». Vérifiez l'orthographe.`;
+      return interpoler(textes.introuvable, { saisie: etat.saisie });
     case "erreur":
-      return "La recherche est indisponible pour le moment. Réessayez dans quelques instants.";
+      return textes.erreur;
     default:
       return "";
   }
@@ -71,11 +76,10 @@ function message(etat: Etat): string {
  * Pendant la saisie, des suggestions de villes s'affichent sous la barre
  * (combobox ARIA 1.2, WMC-24) : voir useSuggestionsVilles et SuggestionsVilles.
  */
-export default function SearchInput({
-  taille = "large",
-  placeholder = "Rechercher une ville…",
-}: SearchInputProps) {
+export default function SearchInput({ taille = "large", placeholder }: SearchInputProps) {
   const router = useRouter();
+  const locale = useLocale();
+  const { recherche: textes } = useDictionary();
   const id = useId();
   const [saisie, setSaisie] = useState("");
   const [etat, setEtat] = useState<Etat>({ type: "repos" });
@@ -86,15 +90,20 @@ export default function SearchInput({
   const enCours = etat.type === "recherche" || navigation;
   // Message visible : celui de la validation, sinon celui des suggestions.
   const texte =
-    message(etat) ||
+    message(etat, textes) ||
     (suggestions.statut === "erreur"
-      ? TEXTES_SUGGESTIONS.erreur
+      ? textes.suggestionsErreur
       : suggestions.statut === "pret" && suggestions.villes.length === 0
-        ? TEXTES_SUGGESTIONS.aucune(suggestions.requete)
+        ? interpoler(textes.introuvable, { saisie: suggestions.requete })
         : "");
   // Nombre de suggestions : annoncé aux lecteurs d'écran seulement (la liste est visible).
+  const nombre = suggestions.villes.length;
   const annonce =
-    !texte && suggestions.listeOuverte ? TEXTES_SUGGESTIONS.nombre(suggestions.villes.length) : "";
+    !texte && suggestions.listeOuverte
+      ? nombre === 1
+        ? textes.suggestionsUne
+        : interpoler(textes.suggestionsPlusieurs, { n: nombre })
+      : "";
   const idListe = `${id}-suggestions`;
   const idOption = (index: number) => `${id}-suggestion-${index}`;
   const { conteneur, barre, halo } = TAILLES[taille];
@@ -106,7 +115,10 @@ export default function SearchInput({
     setSaisie("");
     demarrerNavigation(() => {
       router.push(
-        lienPrevisions({ latitude: ville.latitude, longitude: ville.longitude, nom: ville.label }),
+        localizePath(
+          locale,
+          lienPrevisions({ latitude: ville.latitude, longitude: ville.longitude, nom: ville.label }),
+        ),
       );
     });
   }
@@ -119,7 +131,7 @@ export default function SearchInput({
     suggestions.reinitialiser();
     setEtat({ type: "recherche" });
     try {
-      const reponse = await fetch(`/api/geocode?q=${encodeURIComponent(ville)}&count=1`);
+      const reponse = await fetch(`/api/geocode?q=${encodeURIComponent(ville)}&count=1&lang=${getShortLanguage(locale)}`);
       if (!reponse.ok) throw new Error(`Géocodage : ${reponse.status}`);
       const { results } = (await reponse.json()) as GeocodeApiResponse;
       const resultat = results[0];
@@ -133,11 +145,14 @@ export default function SearchInput({
       setSaisie("");
       demarrerNavigation(() => {
         router.push(
-          lienPrevisions({
-            latitude: resultat.latitude,
-            longitude: resultat.longitude,
-            nom: resultat.label,
-          }),
+          localizePath(
+            locale,
+            lienPrevisions({
+              latitude: resultat.latitude,
+              longitude: resultat.longitude,
+              nom: resultat.label,
+            }),
+          ),
         );
       });
     } catch (error) {
@@ -163,13 +178,13 @@ export default function SearchInput({
           type="submit"
           variant="icone-sombre"
           icon={enCours ? "chargement" : "recherche"}
-          label={enCours ? "Recherche en cours" : "Rechercher"}
+          label={enCours ? textes.enCours : textes.bouton}
           disabled={enCours}
           aria-busy={enCours}
           className={`shadow-lg ${enCours ? "[&_svg]:animate-spin motion-reduce:[&_svg]:animate-none" : ""}`}
         />
         <label htmlFor={`${id}-ville`} className="sr-only">
-          Rechercher une ville
+          {textes.libelle}
         </label>
         <input
           id={`${id}-ville`}
@@ -191,7 +206,7 @@ export default function SearchInput({
               ? idOption(suggestions.indexActif)
               : undefined
           }
-          placeholder={placeholder}
+          placeholder={placeholder ?? textes.placeholder}
           autoComplete="off"
           enterKeyHint="search"
           maxLength={100}

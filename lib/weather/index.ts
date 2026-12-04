@@ -2,7 +2,8 @@ export { getWeather, type Coordinates } from "./open-meteo";
 export { searchCities } from "./search";
 export { formatCityLabel } from "./geocoding";
 export { WeatherError, isWeatherError, type WeatherErrorCode } from "./errors";
-export { getWeatherCondition } from "./wmo";
+export { getWeatherCondition, type WmoCode } from "./wmo";
+export { CONDITION_LABELS, getConditionLabel, type ConditionLabels } from "./conditions";
 export {
   DERIVED_LABELS,
   getDerivedLabels,
