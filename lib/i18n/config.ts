@@ -15,10 +15,15 @@ export const DEFAULT_LOCALE: Locale = "fr-CA";
 export const UNITS = ["metric", "imperial"] as const;
 export type Units = (typeof UNITS)[number];
 
-/** Unités par défaut de chaque langue : impérial aux États-Unis, métrique ailleurs. */
+/**
+ * Unités par défaut de chaque langue : °F en anglais (en-CA et en-US), °C en
+ * français. Choix du produit, même si le Canada anglais utilise surtout le
+ * système métrique ; la valeur dans l'autre unité reste affichée en petit et
+ * permet de basculer (cookie, lib/units/preference.ts).
+ */
 export const DEFAULT_UNITS: Record<Locale, Units> = {
   "fr-CA": "metric",
-  "en-CA": "metric",
+  "en-CA": "imperial",
   "en-US": "imperial",
 };
 

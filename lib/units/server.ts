@@ -7,7 +7,7 @@ import { resolveUnits, UNITS_COOKIE } from "./preference";
 
 /**
  * Unités de la page : celles choisies par l'utilisateur (cookie), sinon
- * celles de la langue (°F en en-US, °C ailleurs). Lire un cookie rend la
+ * celles de la langue (°F en anglais, °C en français). Lire un cookie rend la
  * page dynamique : elle est générée à chaque visite.
  */
 export async function getUnits(): Promise<Units> {

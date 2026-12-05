@@ -65,7 +65,7 @@ function parseAcceptLanguage(header: string): Preference[] {
  * - correspondance exacte (« en-US », « fr-CA ») ;
  * - français de toute région (« fr », « fr-FR ») → fr-CA ;
  * - « en » seul → en-US ; anglais d'une autre région (« en-GB »,
- *   « en-AU ») → en-CA, plus proche (métrique, orthographe britannique).
+ *   « en-AU ») → en-CA, plus proche (orthographe britannique).
  */
 function matchTag(tag: string): Locale | null {
   const exact = segmentToLocale(tag);
