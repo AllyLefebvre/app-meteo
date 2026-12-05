@@ -4,6 +4,7 @@
     "description": "Plan your day with next-generation weather.",
     "previsions": "Forecast · Whimcast",
     "previsionsVille": "{ville} · Forecast · Whimcast",
+    "descriptionPrevisions": "Weather in {ville}: current conditions, hourly and 7-day forecast, and tips to plan your day.",
     "introuvable": "Page not found · Whimcast"
   },
   "entete": {
