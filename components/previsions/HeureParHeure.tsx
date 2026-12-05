@@ -1,6 +1,7 @@
 import PuceHoraire from "@/components/previsions/PuceHoraire";
 import { createFormatter } from "@/lib/format";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getUnits } from "@/lib/units/server";
 import type { WeatherData } from "@/lib/weather";
 import { getConditionLabel } from "@/lib/weather/conditions";
 
@@ -22,8 +23,8 @@ export default async function HeureParHeure({ meteo }: HeureParHeureProps) {
   const { hourly, location } = meteo;
   const locale = await getLocale();
   const textes = (await getDictionary(locale)).previsions.heureParHeure;
-  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
-  const f = createFormatter({ locale, units: "metric", timeZone: location.timezone });
+  // Unités choisies par l'utilisateur, sinon celles de la langue (WMC-51).
+  const f = createFormatter({ locale, units: await getUnits(), timeZone: location.timezone });
 
   return (
     <section aria-label={textes.titre}>

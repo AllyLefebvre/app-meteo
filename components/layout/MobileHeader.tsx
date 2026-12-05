@@ -1,6 +1,7 @@
 "use client";
 
 import { useDictionary } from "@/components/i18n/DictionaryProvider";
+import { ChoixLangueMobile } from "@/components/preferences/ChoixLangue";
 import BoutonMaPosition from "@/components/ui/BoutonMaPosition";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
@@ -33,8 +34,11 @@ export default function MobileHeader(props: MobileHeaderProps) {
       <header className={CONTENEUR}>
         <div className="flex h-11 items-center justify-between">
           <Logo taille="mobile" />
-          {/* Message de refus ou d'échec affiché sous l'en-tête. */}
-          <BoutonMaPosition apparence="rond" />
+          <div className="flex items-center gap-2">
+            <ChoixLangueMobile />
+            {/* Message de refus ou d'échec affiché sous l'en-tête. */}
+            <BoutonMaPosition apparence="rond" />
+          </div>
         </div>
       </header>
     );
@@ -42,15 +46,21 @@ export default function MobileHeader(props: MobileHeaderProps) {
 
   return (
     <header className={CONTENEUR}>
-      {/* Colonnes latérales de même largeur : le lieu reste centré sur l'écran. */}
-      <div className="grid h-11 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-3">
+      {/*
+        Colonnes latérales de même largeur : le lieu reste centré sur l'écran.
+        Deux boutons à droite (44 + 8 + 44 px = 6rem).
+      */}
+      <div className="grid h-11 grid-cols-[6rem_minmax(0,1fr)_6rem] items-center gap-3">
         <ButtonLink href="/" icon="retour" label={entete.retourAccueil} />
         <div className="flex min-w-0 flex-col items-center gap-0.5 text-center">
           <p className="w-full truncate text-[17px] font-semibold text-encre">{props.lieu}</p>
           <p className="w-full truncate text-xs text-encre-douce">{props.date}</p>
         </div>
-        {/* Action branchée avec la recherche de ville. */}
-        <Button icon="recherche" label={entete.rechercherVille} />
+        <div className="flex items-center justify-end gap-2">
+          <ChoixLangueMobile />
+          {/* Action branchée avec la recherche de ville. */}
+          <Button icon="recherche" label={entete.rechercherVille} />
+        </div>
       </div>
     </header>
   );

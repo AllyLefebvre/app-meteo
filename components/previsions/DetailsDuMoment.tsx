@@ -3,6 +3,7 @@ import { createFormatter } from "@/lib/format";
 import { getShortLanguage } from "@/lib/i18n/config";
 import { interpoler } from "@/lib/i18n/dictionary";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getUnits } from "@/lib/units/server";
 import { getDerivedLabels, getDerivedStats, type WeatherData } from "@/lib/weather";
 
 type DetailsDuMomentProps = {
@@ -25,8 +26,8 @@ export default async function DetailsDuMoment({ meteo }: DetailsDuMomentProps) {
   const locale = await getLocale();
   const textes = (await getDictionary(locale)).previsions.details;
   const libelles = getDerivedLabels(getDerivedStats(meteo), getShortLanguage(locale));
-  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
-  const f = createFormatter({ locale, units: "metric", timeZone: location.timezone });
+  // Unités choisies par l'utilisateur, sinon celles de la langue (WMC-51).
+  const f = createFormatter({ locale, units: await getUnits(), timeZone: location.timezone });
   const rafales = siPresent(current.windGusts, f.windSpeed);
   const rosee = siPresent(current.dewPoint, f.temperature);
 

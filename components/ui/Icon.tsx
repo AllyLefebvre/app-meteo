@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Check,
   Cloud,
   CloudRain,
   CloudMoon,
@@ -8,6 +9,7 @@ import {
   Droplet,
   Eye,
   Gauge,
+  Globe,
   Heart,
   LoaderCircle,
   MapPin,
@@ -52,6 +54,9 @@ const ICONS = {
   lune: Moon,
   "nuage-lune": CloudMoon,
   coeur: Heart,
+  // Sélecteurs de langue et d'unités (WMC-51), sans maquette.
+  globe: Globe,
+  coche: Check,
   fermer: X,
 } as const satisfies Record<string, LucideIcon>;
 
