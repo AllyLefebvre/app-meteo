@@ -3,6 +3,7 @@ import Card from "@/components/ui/Card";
 import { echelleSemaine, positionBarre } from "@/lib/barre-temperatures";
 import { createFormatter, getDateParts } from "@/lib/format";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getUnits } from "@/lib/units/server";
 import type { WeatherData } from "@/lib/weather";
 import { getConditionLabel } from "@/lib/weather/conditions";
 
@@ -19,8 +20,8 @@ export default async function SeptProchainsJours({ meteo }: SeptProchainsJoursPr
   const { daily, location } = meteo;
   const locale = await getLocale();
   const textes = (await getDictionary(locale)).previsions.septJours;
-  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
-  const f = createFormatter({ locale, units: "metric", timeZone: location.timezone });
+  // Unités choisies par l'utilisateur, sinon celles de la langue (WMC-51).
+  const f = createFormatter({ locale, units: await getUnits(), timeZone: location.timezone });
   const { labels } = f;
   const echelle = echelleSemaine(daily);
 

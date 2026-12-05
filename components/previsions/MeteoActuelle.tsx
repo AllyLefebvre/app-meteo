@@ -1,9 +1,11 @@
+import BoutonAutreUnite from "@/components/preferences/BoutonAutreUnite";
 import BoutonFavori from "@/components/previsions/BoutonFavori";
 import Card from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
-import { createFormatter } from "@/lib/format";
+import { createFormatter, formatTemperature } from "@/lib/format";
 import { interpoler } from "@/lib/i18n/dictionary";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getUnits } from "@/lib/units/server";
 import type { PrevisionsLieu } from "@/lib/previsions";
 import type { WeatherData } from "@/lib/weather";
 import { getConditionLabel } from "@/lib/weather/conditions";
@@ -22,8 +24,11 @@ function avecSigneMoins(texte: string): string {
   return texte.replace("-", "−");
 }
 
-/** Place gardée pour l'icône à côté de la température : 56 px + 16 px d'écart. */
-const RESERVE_ICONE = 72;
+/**
+ * Place gardée à côté de la température : l'icône (56 px + 16 px d'écart),
+ * plus une marge pour l'autre unité, qui dépasse un peu sous le degré.
+ */
+const RESERVE_ICONE = 72 + 16;
 
 /**
  * Largeur approximative de la température, en multiples de sa taille de
@@ -49,10 +54,16 @@ export default async function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps)
   const locale = await getLocale();
   const { previsions } = await getDictionary(locale);
   const textes = previsions.meteoActuelle;
-  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
-  const f = createFormatter({ locale, units: "metric", timeZone: location.timezone });
+  // Unités choisies par l'utilisateur, sinon celles de la langue (WMC-51).
+  const units = await getUnits();
+  const f = createFormatter({ locale, units, timeZone: location.timezone });
   const date = f.longDateTime(current.time);
   const temperature = avecSigneMoins(f.temperature(current.temperature));
+  // La même température dans l'autre unité, en petit : « 30°F » ou « −1°C ».
+  const autresUnites = units === "metric" ? "imperial" : "metric";
+  const temperatureAutre = `${avecSigneMoins(formatTemperature(current.temperature, autresUnites))}${
+    autresUnites === "imperial" ? "F" : "C"
+  }`;
   const details = [
     interpoler(textes.ressenti, { valeur: f.temperature(current.feelsLike) }),
     interpoler(textes.max, { valeur: f.temperature(current.max) }),
@@ -89,12 +100,30 @@ export default async function MeteoActuelle({ lieu, meteo }: MeteoActuelleProps)
             50 % plus larges que « 12° ».
           */}
           <p
-            className="shrink-0 leading-none font-bold tracking-tight [--taille-max:104px] md:[--taille-max:120px] lg:[--taille-max:160px]"
+            className="relative shrink-0 leading-none font-bold tracking-tight [--taille-max:104px] md:[--taille-max:120px] lg:[--taille-max:160px]"
             style={{
               fontSize: `min(var(--taille-max), calc((100cqi - ${RESERVE_ICONE}px) / ${largeurEnEm(temperature)}))`,
             }}
           >
             {temperature}
+            {/*
+              Lettre de l'unité, invisible : affichée sans lettre comme le reste
+              de la page, la température est lue « −1°C » par les lecteurs
+              d'écran, qui ne voient pas que l'autre valeur est en °F.
+            */}
+            <span className="sr-only">{units === "metric" ? "C" : "F"}</span>
+            {/*
+              Autre unité, en petit sous le degré (dans l'espace libre à droite
+              du dernier chiffre) ; un clic passe la page dans cette unité.
+              Point d'ancrage au centre du degré, en em de la grande
+              température (il garde sa taille de police) ; le bouton, plus
+              petit, est centré sur ce point.
+            */}
+            <span className="absolute top-[60%] right-[0.2em] w-0">
+              <span className="absolute left-0 -translate-x-1/2 text-base md:text-lg">
+                <BoutonAutreUnite valeur={temperatureAutre} cible={autresUnites} />
+              </span>
+            </span>
           </p>
           {/*
             L'icône prend la place laissée par la température : au moins 56 px,

@@ -82,7 +82,26 @@ Langue du navigateur (`negotiateLocale` dans `lib/i18n/routing.ts`) : la premiè
 
 Liens internes : écrire le chemin sans langue. Le composant `LienLocal` (ou `ButtonLink`) ajoute la langue de la page : `<LienLocal href="/">` mène à `/en-us` sur une page en-US. Dans un composant client, utiliser `localizePath(useLocale(), chemin)` pour `router.push`.
 
-Le cookie `whimcast-langue` sera posé par le sélecteur de langue (WMC-51).
+Le cookie `whimcast-langue` est posé par le sélecteur de langue (WMC-51).
+
+### Choix de la langue et des unités
+
+Composants dans `components/preferences/`.
+
+- **Langue**, dans l'en-tête : un bouton « FR-CA » en desktop, un bouton rond avec un globe en mobile, qui ouvrent la liste des langues. Chaque option est un lien vers la même page dans l'autre langue, avec les mêmes paramètres (la ville consultée). Des liens plutôt qu'un `<select>`, dont les flèches changeraient de page à chaque option.
+- **Unités**, dans la carte Météo actuelle : sous le degré de la grande température, la même valeur en petit dans l'autre unité (« −1° » avec « 31°F » dessous). Un clic sur cette valeur (`BoutonAutreUnite`) passe toutes les mesures du site dans cette unité (température, vent, pression, visibilité). Le choix est enregistré dans un cookie, puis la page est régénérée côté serveur (`router.refresh()`) ; la météo vient du cache, sans nouvel appel à Open-Meteo.
+- Côté serveur, `getUnits()` (`lib/units/server.ts`) donne les unités de la page : celles du cookie, sinon celles de la langue (`DEFAULT_UNITS` : °F en en-US, °C ailleurs). La page arrive directement dans les bonnes unités, sans saut à l'affichage.
+- Lire un cookie rend dynamiques les pages qui affichent des mesures : elles sont générées à chaque visite.
+
+### Cookies
+
+Uniquement des cookies fonctionnels, sans suivi, valables un an, posés par le navigateur (`SameSite=Lax`, `Secure` en HTTPS).
+
+| Cookie | Valeur | Rôle |
+|---|---|---|
+| `whimcast-langue` | `fr-CA`, `en-CA` ou `en-US` | Langue choisie ; utilisée par `proxy.ts` pour les URL sans langue |
+| `whimcast-unites` | `metric` ou `imperial` | Unités choisies ; lues côté serveur pour afficher la page dans ces unités |
+| `whimcast-derniere-ville` | Paramètres de la ville (`lat=…&lon=…&nom=…`) | Dernière ville consultée ; le lien « Prévisions » du menu y mène |
 
 Une URL inconnue sous une langue (`/en-us/inconnue`) affiche la page 404 de cette langue (`app/[lang]/not-found.tsx`), grâce à la route attrape-tout `app/[lang]/[...introuvable]`.
 

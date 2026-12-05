@@ -16,6 +16,10 @@
     "retourAccueil": "Retour à l'accueil",
     "rechercherVille": "Rechercher une ville"
   },
+  "preferences": {
+    "boutonLangue": "Langue : {langue}. Changer de langue",
+    "afficherEn": "{valeur}, afficher en {unite}"
+  },
   "accueil": {
     "badge": "Prévisions expliquées par IA",
     "titre": "Bienvenue sur Whimcast",

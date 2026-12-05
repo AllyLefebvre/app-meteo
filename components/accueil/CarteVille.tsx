@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 import { formatTemperature } from "@/lib/format";
 import { lienPrevisions } from "@/lib/previsions";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getUnits } from "@/lib/units/server";
 import { nomComplet, type VillePopulaire } from "@/lib/villesPopulaires";
 import type { WeatherData } from "@/lib/weather";
 import { getConditionLabel } from "@/lib/weather/conditions";
@@ -35,8 +36,8 @@ export default async function CarteVille({ ville, meteo }: CarteVilleProps) {
     nom: nomComplet(ville, accueil.etatsUnis),
   });
 
-  // Unités : métrique en attendant le sélecteur d'unités (WMC-51).
-  const temperature = meteo ? formatTemperature(meteo.current.temperature) : null;
+  // Unités choisies par l'utilisateur, sinon celles de la langue (WMC-51).
+  const temperature = meteo ? formatTemperature(meteo.current.temperature, await getUnits()) : null;
   const condition = meteo
     ? getConditionLabel(meteo.current.condition.code, locale)
     : accueil.meteoIndisponible;
