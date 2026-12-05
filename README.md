@@ -137,6 +137,20 @@ Non traduits pour l'instant :
 - **Messages d'erreur des routes API** : ils restent en français. L'interface ne les affiche pas : elle utilise ses propres textes.
 - **Noms de villes saisis** : le nom passé dans l'URL (`nom=`) est affiché tel quel, dans la langue de la personne qui a créé le lien.
 
+### Référencement multilingue (SEO)
+
+Pour que les moteurs de recherche montrent la version de la bonne langue, sans voir les trois versions comme du contenu dupliqué (WMC-52) :
+
+- **Titre et description** traduits : `meta` dans les dictionnaires ; la page Prévisions a les siens, avec le nom de la ville.
+- **Versions et canonique** : `alternatesPour(locale, chemin)` (`lib/i18n/seo.ts`), à appeler dans le `generateMetadata` de chaque page. Elle déclare la canonique dans la langue de la page, les balises `hreflang` `fr-CA`, `en-CA` et `en-US`, et `x-default` vers fr-CA. Pour la page Prévisions, les paramètres de la ville sont gardés, normalisés par `lienPrevisions()` (coordonnées à 4 décimales).
+- **Page 404** : ni canonique ni `hreflang` ; Next y ajoute déjà `noindex`.
+- **Sitemap** (`app/sitemap.ts`, servi à `/sitemap.xml`) : l'accueil et la page Prévisions de chaque ville populaire, dans les trois langues, avec leurs versions. Le nom d'une ville américaine dépend de la langue (« New York, États-Unis ») : chaque page déclare ses versions avec son propre nom, ce qui garde des liens réciproques. Next n'échappe pas les URL du sitemap : le `&` des paramètres est échappé dans `app/sitemap.ts`.
+- **URL du site** : les balises `hreflang` et le sitemap exigent des URL absolues, construites avec `SITE_URL`.
+
+| Variable d'environnement | Obligatoire | Rôle |
+|---|---|---|
+| `SITE_URL` | En production | Adresse publique du site, ex. `https://whimcast.app`. Par défaut `http://localhost:3000`. À définir au déploiement (WMC-39). |
+
 ## Formatage
 
 `lib/format/` regroupe les formats de la maquette, utilisables côté serveur comme côté client, en fr-CA, en-CA et en-US. Le point d'entrée est `createFormatter()` : il fixe une fois la langue, les unités et le fuseau, et les composants n'ont plus qu'à appeler ses fonctions.

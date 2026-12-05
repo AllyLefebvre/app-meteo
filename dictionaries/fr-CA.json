@@ -4,6 +4,7 @@
     "description": "Planifiez votre journée avec une météo nouvelle génération.",
     "previsions": "Prévisions · Whimcast",
     "previsionsVille": "{ville} · Prévisions · Whimcast",
+    "descriptionPrevisions": "Météo à {ville} : conditions actuelles, heure par heure, 7 prochains jours et conseils pour planifier votre journée.",
     "introuvable": "Page introuvable · Whimcast"
   },
   "entete": {
