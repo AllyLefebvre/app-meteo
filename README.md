@@ -90,7 +90,8 @@ Composants dans `components/preferences/`.
 
 - **Langue**, dans l'en-tête : un bouton « FR-CA » en desktop, un bouton rond avec un globe en mobile, qui ouvrent la liste des langues. Chaque option est un lien vers la même page dans l'autre langue, avec les mêmes paramètres (la ville consultée). Des liens plutôt qu'un `<select>`, dont les flèches changeraient de page à chaque option.
 - **Unités**, dans la carte Météo actuelle : sous le degré de la grande température, la même valeur en petit dans l'autre unité (« −1° » avec « 31°F » dessous). Un clic sur cette valeur (`BoutonAutreUnite`) passe toutes les mesures du site dans cette unité (température, vent, pression, visibilité). Le choix est enregistré dans un cookie, puis la page est régénérée côté serveur (`router.refresh()`) ; la météo vient du cache, sans nouvel appel à Open-Meteo.
-- Côté serveur, `getUnits()` (`lib/units/server.ts`) donne les unités de la page : celles du cookie, sinon celles de la langue (`DEFAULT_UNITS` : °F en en-US, °C ailleurs). La page arrive directement dans les bonnes unités, sans saut à l'affichage.
+- Côté serveur, `getUnits()` (`lib/units/server.ts`) donne les unités de la page : celles du cookie, sinon celles de la langue (`DEFAULT_UNITS` : °F en anglais, en-CA et en-US ; °C en français). La page arrive directement dans les bonnes unités, sans saut à l'affichage.
+- Changer de langue avec le sélecteur efface le choix d'unités : la page prend les unités de la nouvelle langue (passer en anglais affiche des °F, revenir en français des °C).
 - Lire un cookie rend dynamiques les pages qui affichent des mesures : elles sont générées à chaque visite.
 
 ### Cookies
