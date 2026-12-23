@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DictionaryProvider } from "@/components/i18n/DictionaryProvider";
 import Header from "@/components/layout/Header";
 import { LOCALES, localeToSegment, segmentToLocale } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/i18n/seo";
 import { getDictionary } from "@/lib/i18n/server";
 import "../globals.css";
 
@@ -19,7 +20,12 @@ const geistMono = Geist_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = await getDictionary();
-  return { title: meta.titre, description: meta.description };
+  return {
+    // Rend absolues les URL relatives des métadonnées (canonique, hreflang).
+    metadataBase: siteUrl(),
+    title: meta.titre,
+    description: meta.description,
+  };
 }
 
 /*

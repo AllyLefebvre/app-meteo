@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = await getDictionary();
+  // Pas de hreflang ni de canonique : Next ajoute déjà « noindex » aux pages 404.
   return { title: meta.introuvable };
 }
 

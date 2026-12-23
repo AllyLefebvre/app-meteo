@@ -19,8 +19,9 @@ import { formatShortDateTime } from "@/lib/format";
 import { DEFAULT_LOCALE, segmentToLocale } from "@/lib/i18n/config";
 import { interpoler } from "@/lib/i18n/dictionary";
 import { localizePath } from "@/lib/i18n/routing";
+import { alternatesPour } from "@/lib/i18n/seo";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
-import { lirePrevisionsParams } from "@/lib/previsions";
+import { lienPrevisions, lirePrevisionsParams } from "@/lib/previsions";
 import { getWeather, isWeatherError, type WeatherData } from "@/lib/weather";
 
 type PrevisionsProps = PageProps<"/[lang]/previsions">;
@@ -29,7 +30,14 @@ export async function generateMetadata({ searchParams }: PrevisionsProps): Promi
   const locale = await getLocale();
   const { meta } = await getDictionary(locale);
   const lieu = lirePrevisionsParams(await searchParams, locale);
-  return { title: lieu ? interpoler(meta.previsionsVille, { ville: lieu.nom }) : meta.previsions };
+  if (!lieu) return { title: meta.previsions };
+  return {
+    title: interpoler(meta.previsionsVille, { ville: lieu.nom }),
+    description: interpoler(meta.descriptionPrevisions, { ville: lieu.nom }),
+    // Chaque ville est une page distincte : la canonique et les versions
+    // gardent ses paramètres, normalisés (coordonnées à 4 décimales).
+    alternates: alternatesPour(locale, lienPrevisions(lieu)),
+  };
 }
 
 /** Charge la météo ; null si le service est indisponible (erreur prévue). */

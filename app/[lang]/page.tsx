@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import MobileHeader from "@/components/layout/MobileHeader";
 import PageBackground from "@/components/layout/PageBackground";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
 import MesVilles from "@/components/accueil/MesVilles";
 import VillesPopulaires from "@/components/accueil/VillesPopulaires";
-import { getDictionary } from "@/lib/i18n/server";
+import { alternatesPour } from "@/lib/i18n/seo";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
+
+/** Titre et description : ceux de la mise en page ; versions dans chaque langue. */
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: alternatesPour(await getLocale(), "/") };
+}
 
 /*
  * Hero de l'accueil (maquette : desktop 6:48, mobile 8:359).
