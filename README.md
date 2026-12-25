@@ -104,6 +104,8 @@ Uniquement des cookies fonctionnels, sans suivi, valables un an, posés par le n
 | `whimcast-unites` | `metric` ou `imperial` | Unités choisies ; lues côté serveur pour afficher la page dans ces unités |
 | `whimcast-derniere-ville` | Paramètres de la ville (`lat=…&lon=…&nom=…`) | Dernière ville consultée ; le lien « Prévisions » du menu y mène |
 
+Stockage local du navigateur (`localStorage`), sans date d'expiration : `whimcast-favoris`, la liste des villes favorites (nom et coordonnées, voir `lib/favoris.ts`). Rien n'est envoyé au serveur. Aucun cookie n'est posé par le serveur, et aucun cookie tiers, outil de statistiques ou de publicité n'est utilisé. Voir aussi [Obligations légales](#obligations-légales).
+
 Une URL inconnue sous une langue (`/en-us/inconnue`) affiche la page 404 de cette langue (`app/[lang]/not-found.tsx`), grâce à la route attrape-tout `app/[lang]/[...introuvable]`.
 
 ### Textes de l'interface (dictionnaires)
@@ -270,6 +272,63 @@ Le bloc « Détails du moment » affiche sous certaines valeurs un libellé que 
 | Ressenti | Écart de moins de 2 °C : proche. Plus froid : dû au vent dès 10 km/h. Plus chaud : dû à l'humidité dès 60 % | `similar`, `wind-chill` Le vent refroidit l'air, `colder`, `humid` L'humidité réchauffe l'air, `warmer` |
 
 « Stable », « Excellente » et « Le vent refroidit l'air » viennent de la maquette ; les autres textes sont à valider.
+
+## Obligations légales
+
+Vérification faite le **25 décembre 2026** (WMC-53), avant le déploiement (WMC-39), pour une diffusion au Québec, dans le reste du Canada et aux États-Unis.
+
+**Hypothèse retenue** : Whimcast est une application **destinée à devenir commerciale**. Les règles visant les entreprises s'appliquent donc dès maintenant.
+
+> Il s'agit d'une vérification documentée, pas d'un avis juridique. À faire valider par un juriste avant le lancement commercial, notamment pour la politique de confidentialité.
+
+### Langue française au Québec (Charte de la langue française, Loi 96)
+
+**Obligation** : une entreprise qui offre des biens ou des services aux consommateurs québécois doit rendre son site Web accessible en français. La version française doit contenir la même information et être accessible dans des conditions au moins aussi favorables que les autres langues, sans que la personne ait à changer les réglages de son appareil ou de son navigateur. Le site n'a pas à s'afficher en français par défaut. Les logiciels doivent aussi être offerts en français.
+
+**Conclusion : respecté.**
+- Toute l'interface existe en français (fr-CA, langue de référence des dictionnaires).
+- Un visiteur sans préférence, ou dont le navigateur est dans une langue non prise en charge, arrive en français (`proxy.ts`, puis `DEFAULT_LOCALE`). `x-default` pointe aussi vers la version française (SEO).
+- Le sélecteur de langue est présent sur toutes les pages, dans l'en-tête ; le français y est la première option. Passer au français ne demande aucun réglage du navigateur.
+- Écart connu, sans effet sur la conformité : le Résumé IA et les Conseils sont générés en français seulement, y compris sur les pages anglaises (WMC-45). Le français n'est donc jamais moins présent que l'anglais.
+
+Sources :
+- Gouvernement du Québec, [Obligations des commerces et des entreprises](https://www.quebec.ca/culture/langue-francaise/exercer-droits-langue-francaise/obligations) (mise à jour du 15 décembre 2026) : « Rendre accessibles en français les catalogues, les publicités et les sites Web ».
+- Éducaloi, [Droits linguistiques : votre site Web est-il conforme à la loi?](https://educaloi.qc.ca/decryptage/droits-linguistiques-votre-site-web-est-il-conforme-a-la-loi) et [Foire aux questions sur la Charte](https://educaloi.qc.ca/publications/foire-aux-questions-sur-la-charte-de-la-langue-francaise-et-les-lois-linguistiques/) : conditions « au moins aussi favorables », accès sans modifier les paramètres, pas d'obligation d'afficher le français par défaut.
+- Texte de la loi : [Charte de la langue française, RLRQ c. C-11](https://www.legisquebec.gouv.qc.ca/fr/document/lc/C-11) (articles 52 et 55). LégisQuébec et CanLII refusent la lecture automatisée : le texte des articles reste à relire dans un navigateur.
+
+### Cookies et vie privée
+
+**Inventaire** : 3 cookies fonctionnels et une entrée de stockage local, détaillés dans la section [Cookies](#cookies). Aucun cookie posé par le serveur, aucun cookie tiers, aucune statistique, aucune publicité.
+
+**Québec (Loi 25, Loi sur la protection des renseignements personnels dans le secteur privé).**
+- Les technologies qui permettent d'identifier, de localiser ou de profiler une personne doivent être annoncées au préalable et désactivées par défaut : c'est à la personne de les activer (art. 8.1).
+- Les paramètres de confidentialité doivent offrir le plus haut niveau de confidentialité par défaut, sans intervention de la personne ; cette règle ne s'applique pas aux témoins de connexion (art. 9.1).
+- Conclusion pour les cookies : **pas de bandeau de consentement nécessaire**. Les cookies de langue et d'unités ne servent ni à identifier, ni à localiser, ni à profiler, et ne sont posés qu'après un choix de la personne.
+- Conclusion pour « Ma position » : **conforme sur l'activation, à améliorer sur la conservation**. La géolocalisation n'est utilisée que si la personne clique sur « Utiliser ma position » et l'autorise dans son navigateur (désactivée par défaut). Mais la position est mise dans l'URL avec 4 décimales (environ 11 m), puis gardée un an dans le cookie `whimcast-derniere-ville`, et dans les favoris si la personne les ajoute. C'est une localisation précise conservée plus longtemps que nécessaire. Correction recommandée : arrondir la position à 2 décimales (environ 1 km, suffisant pour la météo) avant de l'utiliser.
+- **Politique de confidentialité** : une entreprise qui recueille des renseignements personnels par un moyen technologique doit publier une politique de confidentialité sur son site (Loi 25, art. 8.2 ; texte à relire dans LégisQuébec). Comme « Ma position » transmet la position au serveur, une page de confidentialité est à prévoir avant le lancement (page À propos, WMC-41, ou page dédiée).
+
+**Canada (LPRPDE).** Le consentement valable est exigé pour recueillir des renseignements personnels ; les témoins de suivi et de publicité comportementale sont visés. Whimcast n'en utilise aucun. Conclusion : **pas de consentement supplémentaire nécessaire** ; la politique de confidentialité prévue pour la Loi 25 couvre aussi l'exigence de transparence.
+
+**États-Unis.** La loi californienne (CCPA) ne s'applique qu'aux entreprises qui dépassent un seuil : plus de 26 625 000 $ US de revenus annuels (28 488 750 $ US à partir du 1er janvier 2027), ou l'achat, la vente ou le partage des renseignements de 100 000 consommateurs ou ménages californiens, ou la majorité des revenus tirés de la vente de ces renseignements. Whimcast est sous ces seuils et ne vend ni ne partage aucun renseignement. Les cookies strictement nécessaires n'y demandent pas de consentement. Conclusion : **aucune obligation de consentement pour l'instant**. La politique de confidentialité reste recommandée ; à revoir si l'application ajoute des statistiques, de la publicité ou des comptes.
+
+Sources :
+- Commission d'accès à l'information du Québec, [Principaux changements apportés par la Loi 25](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/sujets-et-domaines-dinteret/principaux-changements-loi-25) : technologies d'identification, de localisation ou de profilage (« ne pourront être activées par défaut ») et paramètres de confidentialité par défaut (« ne s'applique pas aux paramètres de confidentialité d'un témoin de connexion »).
+- Texte de la loi : [RLRQ c. P-39.1](https://www.legisquebec.gouv.qc.ca/fr/document/lc/P-39.1) (articles 8.1, 8.2 et 9.1), à relire dans un navigateur (lecture automatisée refusée).
+- Commissariat à la protection de la vie privée du Canada, [Lignes directrices sur la vie privée et la publicité comportementale en ligne](https://www.priv.gc.ca/en/privacy-topics/ai-technology-and-innovation/online-privacy-tracking-cookies/tracking-and-ads/gl_ba_1112/).
+- California Privacy Protection Agency, [Updated Monetary Thresholds in CCPA](https://cppa.ca.gov/regulations/cpi_adjustment.html) (publié le 8 décembre 2026) et California Attorney General, [California Consumer Privacy Act (CCPA)](https://oag.ca.gov/privacy/ccpa).
+
+### Attribution des données et mention de l'IA
+
+**Conclusion : respecté dans les trois langues.**
+- Open-Meteo (licence CC BY 4.0, voir [Conditions d'usage d'Open-Meteo](#conditions-dusage-dopen-meteo)) : « Données météo : Open-Meteo.com · Licence CC BY 4.0 » en fr-CA, « Weather data: Open-Meteo.com · Licence CC BY 4.0 » en en-CA et « … License CC BY 4.0 » en en-US, sous la grille de la page Prévisions (`components/ui/AttributionMeteo.tsx`). Le lien de la licence mène à sa version dans la langue de la page.
+- IA : le badge de l'accueil (« Prévisions expliquées par IA », « AI-explained forecasts ») et le titre du bloc (« Résumé IA », « AI summary ») indiquent que le texte est généré par une IA. Seules des données météo sont envoyées à l'API Claude, sans coordonnées ni renseignement personnel (`lib/conseils/donnees.ts`).
+
+### À faire avant le lancement commercial
+
+- Arrondir la position de « Ma position » à 2 décimales avant de l'utiliser (cookie, URL, favoris).
+- Publier une politique de confidentialité : données recueillies (position si « Ma position » est utilisée), cookies et stockage local, services tiers (Open-Meteo, API Claude d'Anthropic), durée de conservation, personne responsable.
+- Relire dans un navigateur les articles 52 et 55 de la Charte et 8.1, 8.2 et 9.1 de la Loi 25 (non lisibles par les outils automatisés).
+- Refaire cette vérification si l'application ajoute des comptes, des statistiques, de la publicité ou un abonnement.
 
 ## Avant de contribuer
 
