@@ -22,7 +22,7 @@ const VERRE_BASE =
 const VARIANTS: Record<CardVariant, string> = {
   verre: `${VERRE_BASE} bg-verre`,
   "verre-fort": `${VERRE_BASE} bg-verre-fort`,
-  sombre: "bg-encre text-sur-encre",
+  sombre: "bg-bloc-sombre text-white",
 };
 
 const ARRONDIS: Record<CardArrondi, string> = {

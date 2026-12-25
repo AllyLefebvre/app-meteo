@@ -15,7 +15,7 @@ import type { PrevisionsLieu } from "@/lib/previsions";
 
 /**
  * Bouton cœur de la carte Météo actuelle : ajoute la ville affichée aux
- * favoris, ou l'en retire. Cercle encre, comme la carte Résumé IA ; cœur
+ * favoris, ou l'en retire. Cercle bloc-sombre, comme la carte Résumé IA ; cœur
  * blanc vide, puis plein et pêche (chaud-fort, comme le libellé du Résumé IA)
  * quand la ville est en favori ; pêche aussi au survol, en aperçu.
  *
@@ -46,7 +46,7 @@ export default function BoutonFavori({ latitude, longitude, nom }: PrevisionsLie
       aria-disabled={limite || undefined}
       title={label}
       onClick={basculer}
-      className={`${BASE} group size-11 rounded-full bg-encre text-sur-encre hover:bg-encre/85 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
+      className={`${BASE} group size-11 rounded-full bg-bloc-sombre text-white hover:bg-bloc-sombre/85 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
     >
       <Icon
         name="coeur"

@@ -45,6 +45,20 @@ lib/weather/  Client météo (serveur) et types de la réponse normalisée
 public/       Fichiers statiques
 ```
 
+## Couleurs et mode sombre
+
+Toutes les couleurs passent par les jetons de `app/globals.css` (`--color-encre`, `--color-verre`, `--color-fond-debut`…), utilisés par les classes Tailwind (`text-encre`, `bg-verre`…). Ne pas écrire de couleur en dur dans un composant : elle resterait claire en mode sombre.
+
+Mode sombre (WMC-56) : palette bleu nuit relevée du mauve et du rose de la palette claire. Chaque jeton a une deuxième valeur, appliquée :
+- quand l'appareil est en mode sombre (`prefers-color-scheme: dark`), sauf si le thème clair est forcé ;
+- quand le thème sombre est forcé avec `data-theme="dark"` sur `<html>` (bouton de thème, WMC-57).
+
+Les valeurs sombres sont répétées dans ces deux blocs : modifier les deux. Pour un cas qui ne passe pas par un jeton, la variante `dark:` suit les mêmes règles (ex. le logo : `dark:hidden` / `hidden dark:block`).
+
+Ombres : Tailwind recopie la valeur des ombres dans ses classes. Seule leur **couleur** reste une variable (`--ombre-verre`, `--ombre-verre-survol`) : c'est elle qui change en mode sombre, pas `--shadow-verre`.
+
+Contrastes mesurés en mode sombre sur le fond réel (accueil et Prévisions, 1440 et 390 px) : tous les textes passent WCAG AA (pire cas 4,79:1, texte secondaire sur les pastilles horaires, au-dessus du halo fuchsia).
+
 ## Langues et unités
 
 `lib/i18n/config.ts` est la source unique des langues et des unités de l'application (épopée E8, WMC-44). Le formatage, les conversions, le routage et les dictionnaires s'appuient dessus.

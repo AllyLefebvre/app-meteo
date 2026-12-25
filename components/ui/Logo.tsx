@@ -25,8 +25,8 @@ const TAILLES: Record<LogoTaille, { repere: number; texte: string; nom: string }
 
 /**
  * Logo Whimcast : repère (ville sous un ciel en dégradé, avec le nuage) suivi du
- * nom. On utilise la déclinaison logo-clair, sans modification.
- * Les autres déclinaisons (tuile, logo sombre, icônes d’appli, favicons)
+ * nom. Déclinaisons logo-clair et logo-sombre selon le thème, sans modification.
+ * Les autres déclinaisons (tuile, icônes d’appli, favicons)
  * sont dans public/brand.
  */
 export default function Logo({
@@ -38,13 +38,25 @@ export default function Logo({
 
   return (
     <span className={`inline-flex items-center ${className}`.trim()}>
+      {/*
+        Une déclinaison par thème (WMC-56) : la claire est masquée en mode
+        sombre, la sombre en mode clair. Un élément masqué (display: none)
+        n'est pas lu par les lecteurs d'écran : un seul texte de remplacement.
+      */}
       <Image
         src="/brand/whimcast-logo-clair.svg"
         alt={avecNom ? "" : "Whimcast"}
         width={repere}
         height={repere}
-        className="-my-1"
+        className="-my-1 dark:hidden"
         preload
+      />
+      <Image
+        src="/brand/whimcast-logo-sombre.svg"
+        alt={avecNom ? "" : "Whimcast"}
+        width={repere}
+        height={repere}
+        className="-my-1 hidden dark:block"
       />
       {avecNom && (
         <span className={`${texte} ${nom} font-bold text-encre`}>Whimcast</span>

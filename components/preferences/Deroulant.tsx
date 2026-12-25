@@ -75,7 +75,7 @@ export default function Deroulant({
       <div
         id={id}
         hidden={!ouvert}
-        className={`absolute top-full right-0 z-20 mt-2 rounded-carte border border-verre-bordure bg-white/90 p-2 text-encre shadow-verre backdrop-blur-verre ${classePanneau}`}
+        className={`absolute top-full right-0 z-20 mt-2 rounded-carte border border-verre-bordure bg-panneau p-2 text-encre shadow-verre backdrop-blur-verre ${classePanneau}`}
       >
         {children(() => setOuvert(false))}
       </div>

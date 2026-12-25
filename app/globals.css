@@ -5,6 +5,23 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * Mode sombre (WMC-56) : variante `dark:` pour les rares cas qui ne passent
+ * pas par un jeton. Active avec data-theme="dark" sur <html> (bouton de
+ * thème, WMC-57), ou quand l'appareil est en mode sombre et qu'aucun thème
+ * clair n'est forcé (data-theme="light").
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   /* Variables Figma (WTM-12) */
   --color-encre: #3b0764;
@@ -21,8 +38,13 @@
 
   /* Effet verre de la maquette (WTM-14) */
   --blur-verre: 20px;
-  --shadow-verre: 0 12px 32px rgb(59 7 100 / 0.12);
-  --shadow-verre-survol: 0 18px 40px rgb(59 7 100 / 0.22);
+  /*
+   * Couleur de l'ombre dans une variable (--ombre-verre, définie plus bas) :
+   * Tailwind recopie la valeur des ombres dans ses classes, et seule la
+   * couleur reste une variable que le mode sombre peut changer.
+   */
+  --shadow-verre: 0 12px 32px var(--ombre-verre);
+  --shadow-verre-survol: 0 18px 40px var(--ombre-verre-survol);
 
   /* Arrondis de la maquette */
   --radius-puce: 1.25rem;
@@ -31,6 +53,7 @@
   --radius-bloc-large: 2rem;
 
   /* Dégradé et halos de la maquette */
+  --color-fond-debut: #a855f7;
   --color-fond-milieu: #f0abfc;
   --color-fond-fin: #fed7aa;
   --color-halo-froid: #7c3aed;
@@ -45,6 +68,13 @@
   --color-barre-froid: #1e3a8a;
   --color-barre-milieu: #7c3aed;
   --color-barre-chaud: #c026d3;
+
+  /* Fond du bloc qui ressort le plus (Résumé IA, bouton cœur), texte blanc. */
+  --color-bloc-sombre: #3b0764;
+  /* Panneau qui s'ouvre par-dessus la page (liste des langues). */
+  --color-panneau: #ffffffe6;
+  /* Encadré à l'intérieur d'une carte en verre (Conseils). */
+  --color-encadre: #ffffff73;
 
   /* Titres de la maquette : version mobile, puis version large */
   --text-titre: 2.5rem;
@@ -61,6 +91,76 @@
   --text-sous-titre-large: 1.75rem;
   --text-sous-titre-large--line-height: 2.25rem;
   --text-sous-titre-large--font-weight: 500;
+}
+
+/*
+ * Palette sombre (WMC-56, validée sur captures le 23 novembre 2026) : un bleu
+ * nuit relevé du mauve et du rose de la palette claire. Les mêmes valeurs
+ * sont répétées deux fois : pour data-theme="dark" (thème forcé), et pour
+ * l'appareil en mode sombre quand aucun thème clair n'est forcé.
+ */
+:root {
+  color-scheme: light;
+  /* Couleurs des ombres du verre (voir --shadow-verre). */
+  --ombre-verre: rgb(59 7 100 / 0.12);
+  --ombre-verre-survol: rgb(59 7 100 / 0.22);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-encre: #f3eeff;
+  --color-encre-douce: #f3eeffd9;
+  --color-sur-encre: #1e1b4b;
+  --color-accent: #c084fc;
+  --color-chaud-fort: #f0abfc;
+  --color-verre: #ffffff12;
+  --color-verre-fort: #ffffff1c;
+  --color-verre-bordure: #ffffff26;
+  --color-verre-survol: #ffffff2b;
+  --color-verre-bordure-survol: #ffffff4d;
+  --ombre-verre: rgb(2 6 23 / 0.45);
+  --ombre-verre-survol: rgb(2 6 23 / 0.6);
+  --color-fond-debut: #0b1026;
+  --color-fond-milieu: #2e1a5e;
+  --color-fond-fin: #4a1a4f;
+  --color-halo-froid: #2563eb;
+  --color-halo-chaud: #c026d3;
+  /* Plus clair qu'en mode clair : le bleu nuit disparaîtrait sur le fond. */
+  --color-barre-froid: #3b82f6;
+  --color-barre-milieu: #8b5cf6;
+  --color-barre-chaud: #d946ef;
+  --color-bloc-sombre: #4c1d95;
+  --color-panneau: #1e1b4bf2;
+  --color-encadre: #ffffff14;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-encre: #f3eeff;
+    --color-encre-douce: #f3eeffd9;
+    --color-sur-encre: #1e1b4b;
+    --color-accent: #c084fc;
+    --color-chaud-fort: #f0abfc;
+    --color-verre: #ffffff12;
+    --color-verre-fort: #ffffff1c;
+    --color-verre-bordure: #ffffff26;
+    --color-verre-survol: #ffffff2b;
+    --color-verre-bordure-survol: #ffffff4d;
+    --ombre-verre: rgb(2 6 23 / 0.45);
+    --ombre-verre-survol: rgb(2 6 23 / 0.6);
+    --color-fond-debut: #0b1026;
+    --color-fond-milieu: #2e1a5e;
+    --color-fond-fin: #4a1a4f;
+    --color-halo-froid: #2563eb;
+    --color-halo-chaud: #c026d3;
+    --color-barre-froid: #3b82f6;
+    --color-barre-milieu: #8b5cf6;
+    --color-barre-chaud: #d946ef;
+    --color-bloc-sombre: #4c1d95;
+    --color-panneau: #1e1b4bf2;
+    --color-encadre: #ffffff14;
+  }
 }
 
 body {
