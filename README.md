@@ -69,6 +69,17 @@ Interrupteur soleil / lune dans l'en-tête (`components/ui/SelecteurTheme.tsx`, 
 - **Stockage bloqué** (navigation privée stricte) : le thème choisi s'applique pour la visite en cours, sans erreur.
 - **Accessibilité** : motif ARIA « switch » (`role="switch"`, `aria-checked` pour le mode sombre, nom « Mode sombre »). Espace ou Entrée bascule.
 
+### Logo, favicon et barre du navigateur
+
+Ce qui suit le thème (WMC-58) :
+
+| Élément | Suit | Comment |
+|---|---|---|
+| Logo de l'en-tête | Le thème du site, forcé ou non | `components/ui/Logo.tsx` : les deux versions sont dans la page, `dark:hidden` / `hidden dark:block`. Bascule en CSS, donc sans flash. |
+| Barre du navigateur mobile (`theme-color`) | Le thème du site, forcé ou non | `viewport.themeColor` du layout : une balise par thème de l'appareil (violet `#a855f7` en clair, bleu nuit `#0b1026` en sombre, le haut du fond de page). Thème forcé : `lib/theme.ts` ajoute en tête du `<head>` une balise `#whimcast-barre` sans `media`, que le navigateur préfère ; elle est remise si une navigation côté client la retire. On ne modifie pas les balises du layout : React les gère et les recréerait. |
+| Favicon (`app/icon.svg`) | Le thème de l'appareil seulement | Sa version sombre est dans le SVG (`@media (prefers-color-scheme: dark)`). Les navigateurs ne laissent pas un site changer le favicon selon son propre thème : c'est le comportement standard. `app/favicon.ico` sert de secours aux anciens navigateurs. |
+| Icône d'application (`app/apple-icon.png`) | Ne change pas | Le site n'a pas de manifeste, il n'est donc pas installable. `public/brand/whimcast-icone-appli-sombre.svg` servira si on en ajoute un. |
+
 ## Langues et unités
 
 `lib/i18n/config.ts` est la source unique des langues et des unités de l'application (épopée E8, WMC-44). Le formatage, les conversions, le routage et les dictionnaires s'appuient dessus.

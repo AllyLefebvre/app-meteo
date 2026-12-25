@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { DictionaryProvider } from "@/components/i18n/DictionaryProvider";
@@ -6,7 +6,7 @@ import Header from "@/components/layout/Header";
 import { LOCALES, localeToSegment, segmentToLocale } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/i18n/seo";
 import { getDictionary } from "@/lib/i18n/server";
-import { scriptTheme } from "@/lib/theme";
+import { COULEURS_BARRE, scriptTheme } from "@/lib/theme";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -28,6 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
     description: meta.description,
   };
 }
+
+/*
+ * Couleur de la barre du navigateur mobile (WMC-58), selon le thème de
+ * l'appareil. Un thème forcé par l'interrupteur la remplace (lib/theme.ts).
+ */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: COULEURS_BARRE.clair },
+    { media: "(prefers-color-scheme: dark)", color: COULEURS_BARRE.sombre },
+  ],
+};
 
 /*
  * Mise en page racine, sous le segment de langue : /fr-ca, /en-ca, /en-us
