@@ -48,7 +48,7 @@ export default async function ConseilsWhimcast({ conseils }: ConseilsWhimcastPro
         </h2>
         <dl className="mt-4 flex flex-col gap-3 md:mt-5">
           {ENCADRES.map((cle) => (
-            <div key={cle} className="rounded-2xl bg-white/45 px-4 py-3.5">
+            <div key={cle} className="rounded-2xl bg-encadre px-4 py-3.5">
               <dt className="text-[11px] font-medium tracking-wide text-encre-douce uppercase">
                 {textes[cle]}
               </dt>

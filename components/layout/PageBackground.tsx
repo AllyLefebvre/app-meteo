@@ -35,7 +35,7 @@ export default function PageBackground({
   const halos = HALO_POSITIONS[variant];
 
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col overflow-hidden bg-linear-to-br/srgb from-accent via-fond-milieu via-55% to-fond-fin">
+    <div className="relative flex min-h-screen flex-1 flex-col overflow-hidden bg-linear-to-br/srgb from-fond-debut via-fond-milieu via-55% to-fond-fin">
       <div aria-hidden className={`${HALO_BASE} bg-halo-froid ${halos.froid}`} />
       <div aria-hidden className={`${HALO_BASE} bg-halo-chaud ${halos.chaud}`} />
       <div className="relative flex flex-1 flex-col">{children}</div>
