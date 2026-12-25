@@ -69,8 +69,15 @@
   --color-barre-milieu: #7c3aed;
   --color-barre-chaud: #c026d3;
 
-  /* Fond du bloc qui ressort le plus (Résumé IA, bouton cœur), texte blanc. */
+  /* Fond du bloc qui ressort le plus (bouton cœur, pastille de l'interrupteur). */
   --color-bloc-sombre: #3b0764;
+  /* Carte Résumé IA : dégradé de bloc-debut à bloc-fin, texte sur-bloc et
+     libellé titre-bloc. Elle contraste avec le fond : foncée et unie en mode
+     clair, lavande vers rose pâle en mode sombre. */
+  --color-bloc-debut: #3b0764;
+  --color-bloc-fin: #3b0764;
+  --color-sur-bloc: #ffffff;
+  --color-titre-bloc: #fdba74;
   /* Panneau qui s'ouvre par-dessus la page (liste des langues). */
   --color-panneau: #ffffffe6;
   /* Encadré à l'intérieur d'une carte en verre (Conseils). */
@@ -108,8 +115,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-encre: #f3eeff;
-  --color-encre-douce: #f3eeffd9;
+  --color-encre: #e9d5ff;
+  --color-encre-douce: #e9d5fff2;
   --color-sur-encre: #1e1b4b;
   --color-accent: #c084fc;
   --color-chaud-fort: #f0abfc;
@@ -129,7 +136,11 @@
   --color-barre-froid: #3b82f6;
   --color-barre-milieu: #8b5cf6;
   --color-barre-chaud: #d946ef;
-  --color-bloc-sombre: #4c1d95;
+  --color-bloc-sombre: #2e1065;
+  --color-bloc-debut: #f3e8ff;
+  --color-bloc-fin: #f5d0fe;
+  --color-sur-bloc: #3b0764;
+  --color-titre-bloc: #a21caf;
   --color-panneau: #1e1b4bf2;
   --color-encadre: #ffffff14;
 }
@@ -137,8 +148,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-encre: #f3eeff;
-    --color-encre-douce: #f3eeffd9;
+    --color-encre: #e9d5ff;
+    --color-encre-douce: #e9d5fff2;
     --color-sur-encre: #1e1b4b;
     --color-accent: #c084fc;
     --color-chaud-fort: #f0abfc;
@@ -157,7 +168,11 @@
     --color-barre-froid: #3b82f6;
     --color-barre-milieu: #8b5cf6;
     --color-barre-chaud: #d946ef;
-    --color-bloc-sombre: #4c1d95;
+    --color-bloc-sombre: #2e1065;
+    --color-bloc-debut: #f3e8ff;
+    --color-bloc-fin: #f5d0fe;
+    --color-sur-bloc: #3b0764;
+    --color-titre-bloc: #a21caf;
     --color-panneau: #1e1b4bf2;
     --color-encadre: #ffffff14;
   }

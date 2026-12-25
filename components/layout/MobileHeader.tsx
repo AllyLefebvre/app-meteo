@@ -6,6 +6,7 @@ import BoutonMaPosition from "@/components/ui/BoutonMaPosition";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
 import Logo from "@/components/ui/Logo";
+import SelecteurTheme from "@/components/ui/SelecteurTheme";
 
 type MobileHeaderProps =
   | { variant: "accueil" }
@@ -35,6 +36,11 @@ export default function MobileHeader(props: MobileHeaderProps) {
         <div className="flex h-11 items-center justify-between">
           <Logo taille="mobile" />
           <div className="flex items-center gap-2">
+            {/*
+              Thème : seulement sur l'accueil. L'en-tête de Prévisions n'a pas
+              la place pour un bouton de plus à côté du nom de la ville.
+            */}
+            <SelecteurTheme taille="mobile" />
             <ChoixLangueMobile />
             {/* Message de refus ou d'échec affiché sous l'en-tête. */}
             <BoutonMaPosition apparence="rond" />

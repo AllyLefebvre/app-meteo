@@ -21,6 +21,9 @@
     "boutonLangue": "Language: {langue}. Change language",
     "afficherEn": "{valeur}, show in {unite}"
   },
+  "theme": {
+    "interrupteur": "Dark mode"
+  },
   "accueil": {
     "badge": "AI-explained forecasts",
     "titre": "Welcome to Whimcast",
