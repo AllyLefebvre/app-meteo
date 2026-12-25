@@ -51,13 +51,23 @@ Toutes les couleurs passent par les jetons de `app/globals.css` (`--color-encre`
 
 Mode sombre (WMC-56) : palette bleu nuit relevée du mauve et du rose de la palette claire. Chaque jeton a une deuxième valeur, appliquée :
 - quand l'appareil est en mode sombre (`prefers-color-scheme: dark`), sauf si le thème clair est forcé ;
-- quand le thème sombre est forcé avec `data-theme="dark"` sur `<html>` (bouton de thème, WMC-57).
+- quand le thème sombre est forcé avec `data-theme="dark"` sur `<html>` (sélecteur de thème, WMC-57).
 
 Les valeurs sombres sont répétées dans ces deux blocs : modifier les deux. Pour un cas qui ne passe pas par un jeton, la variante `dark:` suit les mêmes règles (ex. le logo : `dark:hidden` / `hidden dark:block`).
 
 Ombres : Tailwind recopie la valeur des ombres dans ses classes. Seule leur **couleur** reste une variable (`--ombre-verre`, `--ombre-verre-survol`) : c'est elle qui change en mode sombre, pas `--shadow-verre`.
 
 Contrastes mesurés en mode sombre sur le fond réel (accueil et Prévisions, 1440 et 390 px) : tous les textes passent WCAG AA (pire cas 4,79:1, texte secondaire sur les pastilles horaires, au-dessus du halo fuchsia).
+
+### Sélecteur de thème
+
+Interrupteur soleil / lune dans l'en-tête (`components/ui/SelecteurTheme.tsx`, WMC-57) : la pastille glisse vers le soleil (clair) ou la lune (sombre). En desktop, à droite du menu ; en mobile, sur l'accueil seulement (l'en-tête de Prévisions n'a pas la place à côté du nom de la ville).
+
+- **Par défaut** : tant que le visiteur n'a pas cliqué, le site et l'interrupteur suivent le réglage de l'appareil, en direct.
+- **Enregistrement** : un clic force Clair ou Sombre, retenu dans `localStorage`, clé `whimcast-theme` (`clair` ou `sombre`). Rien côté serveur : les pages restent les mêmes pour tout le monde.
+- **Pas de flash** : un script dans le `<head>` du layout (`scriptTheme()`, `lib/theme.ts`) pose `data-theme` avant le premier affichage, d'après le guide de Next « Preventing flash before hydration ». `<html>` porte `suppressHydrationWarning` pour cette raison.
+- **Stockage bloqué** (navigation privée stricte) : le thème choisi s'applique pour la visite en cours, sans erreur.
+- **Accessibilité** : motif ARIA « switch » (`role="switch"`, `aria-checked` pour le mode sombre, nom « Mode sombre »). Espace ou Entrée bascule.
 
 ## Langues et unités
 
@@ -118,7 +128,7 @@ Uniquement des cookies fonctionnels, sans suivi, valables un an, posés par le n
 | `whimcast-unites` | `metric` ou `imperial` | Unités choisies ; lues côté serveur pour afficher la page dans ces unités |
 | `whimcast-derniere-ville` | Paramètres de la ville (`lat=…&lon=…&nom=…`) | Dernière ville consultée ; le lien « Prévisions » du menu y mène |
 
-Stockage local du navigateur (`localStorage`), sans date d'expiration : `whimcast-favoris`, la liste des villes favorites (nom et coordonnées, voir `lib/favoris.ts`). Rien n'est envoyé au serveur. Aucun cookie n'est posé par le serveur, et aucun cookie tiers, outil de statistiques ou de publicité n'est utilisé. Voir aussi [Obligations légales](#obligations-légales).
+Stockage local du navigateur (`localStorage`), sans date d'expiration : `whimcast-favoris`, la liste des villes favorites (nom et coordonnées, voir `lib/favoris.ts`), et `whimcast-theme`, le thème choisi (`clair` ou `sombre`, voir [Sélecteur de thème](#sélecteur-de-thème)). Rien n'est envoyé au serveur. Aucun cookie n'est posé par le serveur, et aucun cookie tiers, outil de statistiques ou de publicité n'est utilisé. Voir aussi [Obligations légales](#obligations-légales).
 
 Une URL inconnue sous une langue (`/en-us/inconnue`) affiche la page 404 de cette langue (`app/[lang]/not-found.tsx`), grâce à la route attrape-tout `app/[lang]/[...introuvable]`.
 
@@ -312,7 +322,7 @@ Sources :
 
 ### Cookies et vie privée
 
-**Inventaire** : 3 cookies fonctionnels et une entrée de stockage local, détaillés dans la section [Cookies](#cookies). Aucun cookie posé par le serveur, aucun cookie tiers, aucune statistique, aucune publicité.
+**Inventaire** : 3 cookies fonctionnels et deux entrées de stockage local (favoris et thème), détaillés dans la section [Cookies](#cookies). Aucun cookie posé par le serveur, aucun cookie tiers, aucune statistique, aucune publicité.
 
 **Québec (Loi 25, Loi sur la protection des renseignements personnels dans le secteur privé).**
 - Les technologies qui permettent d'identifier, de localiser ou de profiler une personne doivent être annoncées au préalable et désactivées par défaut : c'est à la personne de les activer (art. 8.1).

@@ -41,7 +41,7 @@ export default function MesVilles() {
                 href={lienPrevisions(favori)}
                 className="flex h-full min-w-0 flex-1 items-center gap-[14px] rounded-puce py-4 pl-5 outline-none"
               >
-                <Icon name="coeur" size={24} fill="currentColor" className="shrink-0" />
+                <Icon name="coeur" size={24} fill="currentColor" className="shrink-0 dark:text-titre-bloc" />
                 <span className="truncate text-base leading-6 font-semibold">{favori.nom}</span>
               </LienLocal>
               <button

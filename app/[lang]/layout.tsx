@@ -6,6 +6,7 @@ import Header from "@/components/layout/Header";
 import { LOCALES, localeToSegment, segmentToLocale } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/i18n/seo";
 import { getDictionary } from "@/lib/i18n/server";
+import { scriptTheme } from "@/lib/theme";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -47,10 +48,17 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dictionary = await getDictionary(locale);
 
   return (
+    // suppressHydrationWarning : le script du thème pose data-theme sur <html>
+    // avant que React ne prenne la main.
     <html
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Thème enregistré appliqué avant le premier affichage, sans flash (WMC-57). */}
+        <script dangerouslySetInnerHTML={{ __html: scriptTheme() }} />
+      </head>
       <body className="relative min-h-full flex flex-col">
         {/* Textes de l'interface pour les composants client (useDictionary). */}
         <DictionaryProvider dictionary={dictionary}>

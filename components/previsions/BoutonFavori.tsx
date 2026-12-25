@@ -15,9 +15,10 @@ import type { PrevisionsLieu } from "@/lib/previsions";
 
 /**
  * Bouton cœur de la carte Météo actuelle : ajoute la ville affichée aux
- * favoris, ou l'en retire. Cercle bloc-sombre, comme la carte Résumé IA ; cœur
- * blanc vide, puis plein et pêche (chaud-fort, comme le libellé du Résumé IA)
- * quand la ville est en favori ; pêche aussi au survol, en aperçu.
+ * favoris, ou l'en retire. Cercle aux couleurs de la carte Résumé IA (mauve
+ * foncé en clair, lavande vers rose en sombre) ; cœur vide de la couleur du
+ * texte de la carte, puis plein en titre-bloc (pêche en clair, fuchsia en sombre, comme le libellé du Résumé IA)
+ * quand la ville est en favori ; même couleur au survol, en aperçu.
  *
  * Limite atteinte : le bouton reste focalisable (aria-disabled) et son
  * libellé explique pourquoi l'ajout est impossible.
@@ -46,16 +47,16 @@ export default function BoutonFavori({ latitude, longitude, nom }: PrevisionsLie
       aria-disabled={limite || undefined}
       title={label}
       onClick={basculer}
-      className={`${BASE} group size-11 rounded-full bg-bloc-sombre text-white hover:bg-bloc-sombre/85 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
+      className={`${BASE} group size-11 rounded-full bg-bloc-sombre text-white hover:bg-bloc-sombre/85 dark:bg-linear-135 dark:from-bloc-debut dark:to-bloc-fin dark:text-sur-bloc dark:hover:brightness-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
     >
       <Icon
         name="coeur"
         size={20}
-        // Favori : cœur plein pêche (contour et remplissage). Au survol, le
-        // cœur prend la couleur pêche, en aperçu de l'ajout.
+        // Favori : cœur plein titre-bloc (contour et remplissage). Au survol, le
+        // cœur prend cette couleur, en aperçu de l'ajout.
         fill={actif ? "currentColor" : "none"}
         className={`transition duration-200 active:scale-90 motion-reduce:transition-none ${
-          actif ? "text-chaud-fort" : limite ? "" : "group-hover:fill-current group-hover:text-chaud-fort"
+          actif ? "text-titre-bloc" : limite ? "" : "group-hover:fill-current group-hover:text-titre-bloc"
         }`}
       />
     </button>

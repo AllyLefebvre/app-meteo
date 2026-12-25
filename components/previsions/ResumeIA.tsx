@@ -36,7 +36,7 @@ export default async function ResumeIA({ conseils }: ResumeIAProps) {
       <Card variant="sombre" arrondi="bloc" className={`${HAUTEUR} p-5 md:p-7`}>
         <h2
           id="resume-ia-titre"
-          className="flex items-center gap-2 text-xs font-semibold tracking-wide text-chaud-fort uppercase"
+          className="flex items-center gap-2 text-xs font-semibold tracking-wide text-titre-bloc uppercase"
         >
           <Icon name="etincelles" size={16} strokeWidth={2.5} />
           {textes.titre}

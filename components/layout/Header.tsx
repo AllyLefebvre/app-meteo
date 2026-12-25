@@ -2,6 +2,7 @@ import LienLocal from "@/components/i18n/LienLocal";
 import Navbar from "@/components/layout/Navbar";
 import { ChoixLangueDesktop } from "@/components/preferences/ChoixLangue";
 import Logo from "@/components/ui/Logo";
+import SelecteurTheme from "@/components/ui/SelecteurTheme";
 import { getDictionary } from "@/lib/i18n/server";
 
 /**
@@ -21,9 +22,10 @@ export default async function Header() {
         >
           <Logo />
         </LienLocal>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 lg:gap-3">
           <ChoixLangueDesktop />
           <Navbar />
+          <SelecteurTheme />
         </div>
       </div>
     </header>

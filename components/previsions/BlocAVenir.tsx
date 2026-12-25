@@ -37,7 +37,7 @@ export default async function BlocAVenir({
     <section aria-label={titre}>
       <Card variant={variant} arrondi="bloc" className={`${hauteur} p-5 md:p-7`}>
         <h2 className="text-lg font-semibold md:text-[22px]">{titre}</h2>
-        <p className={`mt-2 text-sm ${sombre ? "text-white/75" : "text-encre-douce"}`}>
+        <p className={`mt-2 text-sm ${sombre ? "text-sur-bloc/75" : "text-encre-douce"}`}>
           {(await getDictionary()).previsions.bientot}
         </p>
       </Card>
